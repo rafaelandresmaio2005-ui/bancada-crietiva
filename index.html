@@ -206,7 +206,7 @@ const TYPES = {
   tee:{n:'Fio em T',cat:'lig',t:[['',[1,2,3]]],d:'Junta três faces no mesmo ponto. Serve para dividir o circuito em ramos paralelos.'},
   cross:{n:'Fio em cruz',cat:'lig',t:[['',[0,1,2,3]]],d:'Junta as quatro faces no mesmo ponto (nó).'},
   bridge:{n:'Cruzamento',cat:'lig',t:[['horizontal',[1,3]],['vertical',[0,2]]],d:'Dois fios independentes que se cruzam sem se tocarem.'},
-  battery:{n:'Bateria',cat:'ali',t:[['−',[3]],['+',[1]]],p:{v:3.7},d:'Fonte de energia. A corrente sai pelo polo + e volta pelo polo −. Tem uma pequena resistência interna de 0,3 Ω, por isso um curto-circuito puxa vários amperes.'},
+  battery:{n:'Bateria',cat:'ali',dim:[2,1],portLabelSize:15,t:[['−',[[0,0,3]]],['+',[[1,0,1]]]],p:{v:3.7},d:'Fonte de energia em bloco de 2 × 1 (60 × 30 mm): polo − numa ponta, polo + na outra. A corrente sai pelo + e volta pelo −. Tem uma resistência interna de 0,3 Ω, por isso um curto-circuito puxa vários amperes.'},
   mcu:{n:'Microcontrolador',cat:'ali',t:[['GND',[3]],['OUT',[1]]],p:{hz:1},d:'Corre um programa “blink”: liga e desliga a saída OUT (3,3 V) à frequência escolhida. A face GND é a referência de 0 V.'},
   mcu2:{n:'Microcontrolador 2×2',cat:'ali',sz:2,t:[['GND',[[0,1,3]]],['5V',[[0,0,3]]],['D10',[[0,0,0]]],['D9',[[1,0,0]]],['D8',[[1,0,1]]],['D7',[[1,1,1]]],['A0',[[1,1,2]]],['D2',[[0,1,2]]]],p:{prog:'peao',v:5},d:'Microcontrolador do tamanho de 2 × 2 blocos, com 8 ligações (duas por lado): GND e 5V (saída de alimentação) à esquerda, D10 e D9 em cima, D8 e D7 à direita, D2 e A0 em baixo. As saídas digitais dão 0 ou 5 V através de ~25 Ω; D2 é entrada com pull-up interno (35 kΩ), por isso um botão entre D2 e GND lê LOW quando carregado; A0 é entrada analógica. Os programas imitam um Arduino Uno.'},
   mcu3:{n:'Microcontrolador semáforo',cat:'ali',t:[['GND',[3]],['D10 · vermelho',[0]],['D9 · amarelo',[1]],['D8 · verde',[2]]],p:{prog:'peao',v:5},d:'Microcontrolador com três saídas (D10, D9 e D8, como no Arduino Uno) e o botão do peão (D2, com pull-up interno) no próprio bloco. Programa “peão”: verde aceso; ao carregar no botão passa a amarelo 2 s, vermelho 5 s e volta ao verde. Programa “automático”: verde 4 s, amarelo 1,5 s, vermelho 4 s. No modo Testar, carrega no bloco para usar o botão.'},
@@ -282,15 +282,20 @@ let hover = null, drag = null, ptr = null;
 const $ = id => document.getElementById(id);
 const key = (x,y) => x+','+y;
 const byId = id => state.blocks.find(b=>b.id===id);
-const SZ = t => (TYPES[t]&&TYPES[t].sz)||1;
-const at = (x,y) => state.blocks.find(b=>{ const n=SZ(b.type); return x>=b.x&&x<b.x+n&&y>=b.y&&y<b.y+n; });
-function cellsOf(b){ const n=SZ(b.type), r=[]; for(let j=0;j<n;j++) for(let i=0;i<n;i++) r.push([b.x+i,b.y+j]); return r; }
-function fits(type,x,y,ignore){ const n=SZ(type); for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const X=x+i,Y=y+j; if(!inGrid(X,Y)) return false; const q=at(X,Y); if(q&&q!==ignore) return false; } return true; }
+/* Dimensões em quadrículas: BDIM na orientação base, DIM já rodado (rotações ímpares trocam largura e altura) */
+const BDIM = t => { const T=TYPES[t]; if(!T) return [1,1]; if(T.dim) return T.dim; const n=T.sz||1; return [n,n]; };
+const DIM = (t,rot) => { const [w,h]=BDIM(t); return (rot|0)%2 ? [h,w] : [w,h]; };
+const SZ = t => Math.max(...BDIM(t));
+const at = (x,y) => state.blocks.find(b=>{ const [w,h]=DIM(b.type,b.rot); return x>=b.x&&x<b.x+w&&y>=b.y&&y<b.y+h; });
+function cellsOf(b){ const [w,h]=DIM(b.type,b.rot), r=[]; for(let j=0;j<h;j++) for(let i=0;i<w;i++) r.push([b.x+i,b.y+j]); return r; }
+function fits(type,x,y,ignore,rot=0){ const [w,h]=DIM(type,rot); for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const X=x+i,Y=y+j; if(!inGrid(X,Y)) return false; const q=at(X,Y); if(q&&q!==ignore) return false; } return true; }
 const inGrid = (x,y) => x>=0&&y>=0&&x<GW&&y<GH;
 
 function mk(type,x,y,rot=0,props){
   const T=TYPES[type];
-  return {id:state.nextId++, type, x, y, rot, flip:false, props:Object.assign({}, T.p||{}, props||{})};
+  const b={id:state.nextId++, type, x, y, rot, flip:false, props:Object.assign({}, T.p||{}, props||{})};
+  if(type==='battery') b.v2=true;
+  return b;
 }
 function commit(){ undoS.push(JSON.stringify(state)); if(undoS.length>120) undoS.shift(); redoS=[]; }
 function changed(){ topoDirty=true; save(); renderInspector(); updateButtons(); }
@@ -298,12 +303,12 @@ function save(){ try{ localStorage.setItem('criETiva-bancada-v1', JSON.stringify
 
 /* face base -> face no tabuleiro */
 function xf(bf,b){ let f=bf; if(b.flip&&(f===1||f===3)) f=4-f; return (f+b.rot)%4; }
-/* porto base -> [cx, cy, face] no tabuleiro. Blocos 1×1: número da face; blocos 2×2: [cx, cy, face] */
+/* porto base -> [cx, cy, face] no tabuleiro. Blocos 1×1: número da face; blocos maiores: [cx, cy, face] na orientação base */
 function xport(bp,b){
   if(typeof bp==='number') return [0,0,xf(bp,b)];
-  let [cx,cy,f]=bp;
-  if(b.flip){ cx=1-cx; if(f===1||f===3) f=4-f; }
-  for(let k=0;k<b.rot;k++){ const t=cx; cx=1-cy; cy=t; f=(f+1)%4; }
+  let [cx,cy,f]=bp, [w,h]=BDIM(b.type);
+  if(b.flip){ cx=w-1-cx; if(f===1||f===3) f=4-f; }
+  for(let k=0;k<b.rot;k++){ const t=cx; cx=h-1-cy; cy=t; f=(f+1)%4; [w,h]=[h,w]; }
   return [cx,cy,f];
 }
 function portAt(b,cx,cy,f){
@@ -791,7 +796,7 @@ function sym(b,col,o){
     case 'pot': return two(15)+`<rect x="-15" y="-7" width="30" height="14" rx="1.5" fill="none" stroke="${ink}" stroke-width="2"/>`+L('M0 27V14',col(2))+`<path d="M0 8.5L-4.5 15H4.5Z" fill="${ink}"/>`;
     case 'ldr': { const lt=p.light; return two(15)+`<circle cx="-10" cy="-20" r="6" fill="#ffd54a" fill-opacity="${(lt*0.85).toFixed(2)}"/>`+`<rect x="-15" y="-7" width="30" height="14" rx="1.5" fill="none" stroke="${ink}" stroke-width="2"/>`+I('M-8 -19L-2 -10M-2 -10L-2.6 -14.4M-2 -10L-6 -11.8',1.5)+I('M1 -22L7 -13M7 -13L6.4 -17.4M7 -13L3 -14.8',1.5); }
     case 'capacitor': { const q=o?Math.min(1,Math.abs(o.v)/5):0; return two(5)+`<rect x="-5" y="-12" width="10" height="24" fill="var(--accent)" opacity="${(q*0.75).toFixed(2)}"/>`+I('M-5 -13V13',2.6)+I('M5 -13V13',2.6)+I('M-15 -13H-9M-12 -16V-10',1.6); }
-    case 'battery': return two(5)+I('M-5 -7V7',4.5)+I('M5 -14V14',2)+I('M11 -14H17M14 -17V-11',1.6)+I('M-17 -14H-11',1.6);
+    case 'battery': return L('M-57 0H-6',col(0))+L('M6 0H57',col(1))+`<rect x="-38" y="-19" width="70" height="38" rx="5" fill="none" stroke="${ink}" stroke-width="1.2" opacity=".45"/><rect x="32" y="-7" width="5" height="14" rx="1" fill="none" stroke="${ink}" stroke-width="1.2" opacity=".45"/>`+I('M-6 -9V9',4.5)+I('M6 -16V16',2);
     case 'switch': return two(12)+(p.on?I('M-12 0L12 -1',2.6):I('M-12 0L9 -13',2.6))+dot(-12)+dot(12);
     case 'button': { const y=rt.pressed.has(b.id)?-3:-11; return two(12)+dot(-12)+dot(12)+I(`M-14 ${y}H14M0 ${y}V${y-7}M-5 ${y-7}H5`,2.2); }
     case 'diode': return two(9)+I('M-9 -10L9 0L-9 10Z',2)+I('M9 -10V10',2.6);
@@ -845,25 +850,26 @@ function label(b){
   return '';
 }
 function blockInner(b, ctx){
-  const T=TYPES[b.type], fam=FAM[T.cat], n=SZ(b.type), H=n*S/2-3;
-  let s=`<rect x="${-H}" y="${-H}" width="${2*H}" height="${2*H}" rx="7" class="tile t-${fam}"${ctx.o&&ctx.o.short?' style="stroke:var(--warn);stroke-width:3"':''}/>`;
-  s+=`<g transform="rotate(${b.rot*90}) scale(${b.flip?-1:1} 1)">`+sym(b,ctx.col,ctx.o);
+  const T=TYPES[b.type], fam=FAM[T.cat], [bw,bh]=BDIM(b.type), [dw,dh]=DIM(b.type,b.rot), multi=bw*bh>1;
+  let s=`<g transform="rotate(${b.rot*90}) scale(${b.flip?-1:1} 1)">`;
+  s+=`<rect x="${-bw*S/2+3}" y="${-bh*S/2+3}" width="${bw*S-6}" height="${bh*S-6}" rx="7" class="tile t-${fam}"${ctx.o&&ctx.o.short?' style="stroke:var(--warn);stroke-width:3"':''}/>`;
+  s+=sym(b,ctx.col,ctx.o);
   T.t.forEach((t,ti)=>t[1].forEach(bp=>{
     const [cx,cy,f]= typeof bp==='number' ? [0,0,bp] : bp;
-    const ox=(cx-(n-1)/2)*S, oy=(cy-(n-1)/2)*S, [px,py]=FACE_PT[f], c=ctx.conn?ctx.conn(xport(bp,b)):false;
+    const ox=(cx-(bw-1)/2)*S, oy=(cy-(bh-1)/2)*S, [px,py]=FACE_PT[f], c=ctx.conn?ctx.conn(xport(bp,b)):false;
     const ix=ox+px*0.93, iy=oy+py*0.93, dx=(f%2===0)?5:0, dy=(f%2===0)?0:5;
     const st=c?`fill="var(--gold)"`:`fill="none" stroke="var(--gold)" stroke-width="1"`;
     s+=`<circle cx="${ix-dx}" cy="${iy-dy}" r="1.9" ${st}/><circle cx="${ix+dx}" cy="${iy+dy}" r="1.9" ${st}/>`;
   }));
   s+='</g>';
-  if(n>1){
+  if(multi && T.portLabels!==false){
     // nomes dos pinos, sempre na vertical, junto a cada porto
     T.t.forEach((t,ti)=>t[1].forEach(bp=>{
-      const [cx,cy,f]=xport(bp,b), ox=(cx-(n-1)/2)*S+FACE_PT[f][0]*0.62, oy=(cy-(n-1)/2)*S+FACE_PT[f][1]*0.62+3;
-      s+=`<text class="lbl" x="${ox}" y="${oy}" text-anchor="middle">${t[0].split(' ')[0]}</text>`;
+      const [cx,cy,f]=xport(bp,b), ox=(cx-(dw-1)/2)*S+FACE_PT[f][0]*0.62, oy=(cy-(dh-1)/2)*S+FACE_PT[f][1]*0.62+3;
+      const fs=T.portLabelSize; s+=`<text class="lbl" x="${ox}" y="${fs?oy+fs/3-3:oy}" text-anchor="middle"${fs?` style="font-size:${fs}px;font-weight:600;opacity:1"`:''}>${t[0].split(' ')[0]}</text>`;
     }));
   }
-  const lb=label(b); if(lb) s+= n>1 ? `<text class="lbl" x="0" y="33" text-anchor="middle" style="fill:var(--chip-ink);opacity:1">${lb}</text>` : `<text class="lbl" x="${-H+3}" y="${-H+10}">${lb}</text>`;
+  const lb=label(b); if(lb) s+= (T.sz||1)>1 ? `<text class="lbl" x="0" y="33" text-anchor="middle" style="fill:var(--chip-ink);opacity:1">${lb}</text>` : `<text class="lbl" x="${-dw*S/2+6}" y="${-dh*S/2+13}">${lb}</text>`;
   return s;
 }
 
@@ -891,8 +897,8 @@ function render(){
   for(const b of state.blocks){
     const nd=topo.tn.get(b.id), o=rt.out.get(b.id);
     const col = ti => (showV && nd && topo.live[nd[ti]]) ? vcolor(V[nd[ti]],vmax) : 'var(--trace)';
-    const conn = q => topo.conn.has(b.id+':'+q.join(',')), n=SZ(b.type);
-    s+=`<g transform="translate(${b.x*S+n*S/2} ${b.y*S+n*S/2})"${b.id===dragId?' opacity=".35"':''}>`+blockInner(b,{col,o,conn})+'</g>';
+    const conn = q => topo.conn.has(b.id+':'+q.join(',')), [w,h]=DIM(b.type,b.rot);
+    s+=`<g transform="translate(${b.x*S+w*S/2} ${b.y*S+h*S/2})"${b.id===dragId?' opacity=".35"':''}>`+blockInner(b,{col,o,conn})+'</g>';
     if(o&&o.br>0.02){
       const g = b.type==='lamp' ? 'g-lamp' : 'g-'+(b.props.color||'red');
       glow+=`<circle cx="${b.x*S+S/2}" cy="${b.y*S+S/2}" r="${(34+22*o.br).toFixed(1)}" fill="url(#${g})" opacity="${Math.min(1,0.25+o.br).toFixed(2)}" pointer-events="none"/>`;
@@ -905,19 +911,19 @@ function render(){
   }
   let ov='';
   const sb=sel&&byId(sel);
-  if(sb){ const n=SZ(sb.type); ov+=`<rect x="${sb.x*S+1}" y="${sb.y*S+1}" width="${n*S-2}" height="${n*S-2}" rx="9" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`; }
+  if(sb){ const [w,h]=DIM(sb.type,sb.rot); ov+=`<rect x="${sb.x*S+1}" y="${sb.y*S+1}" width="${w*S-2}" height="${h*S-2}" rx="9" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`; }
   // fantasma
   if(drag&&drag.moved&&drag.cell){
-    const ty=drag.kind==='move'?drag.b.type:drag.type, n=SZ(ty), x=drag.cell.x-(drag.off?drag.off.x:0), y=drag.cell.y-(drag.off?drag.off.y:0), ok=fits(ty,x,y,drag.b);
-    if(inGrid(x,y)) ov+=`<rect x="${x*S+2}" y="${y*S+2}" width="${n*S-4}" height="${n*S-4}" rx="8" fill="none" stroke="${ok?'var(--ok)':'var(--warn)'}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    const ty=drag.kind==='move'?drag.b.type:drag.type, rr=drag.kind==='move'?drag.b.rot:0, [w,h]=DIM(ty,rr), x=drag.cell.x-(drag.off?drag.off.x:0), y=drag.cell.y-(drag.off?drag.off.y:0), ok=fits(ty,x,y,drag.b,rr);
+    if(inGrid(x,y)) ov+=`<rect x="${x*S+2}" y="${y*S+2}" width="${w*S-4}" height="${h*S-4}" rx="8" fill="none" stroke="${ok?'var(--ok)':'var(--warn)'}" stroke-width="2" stroke-dasharray="5 4"/>`;
     const gb = drag.kind==='move' ? drag.b : {type:drag.type, rot:0, flip:false, props:Object.assign({},TYPES[drag.type].p||{})};
     ov+=`<g transform="translate(${drag.px} ${drag.py})" opacity=".8" pointer-events="none">`+blockInner(gb,{col:()=>'var(--trace)',o:null,conn:null})+'</g>';
   }
   if(tool&&ptr&&!drag){
     const {x,y}=ptr;
     if(fits(tool,x,y)){
-      const gb={type:tool,rot:0,flip:false,props:Object.assign({},TYPES[tool].p||{})}, n=SZ(tool);
-      ov+=`<g transform="translate(${x*S+n*S/2} ${y*S+n*S/2})" opacity=".45" pointer-events="none">`+blockInner(gb,{col:()=>'var(--trace)',o:null,conn:null})+'</g>';
+      const gb={type:tool,rot:0,flip:false,props:Object.assign({},TYPES[tool].p||{})}, [w,h]=DIM(tool,0);
+      ov+=`<g transform="translate(${x*S+w*S/2} ${y*S+h*S/2})" opacity=".45" pointer-events="none">`+blockInner(gb,{col:()=>'var(--trace)',o:null,conn:null})+'</g>';
     }
   }
   // leitura rápida
@@ -925,7 +931,7 @@ function render(){
   if(hb){
     const t=quick(hb);
     if(t){
-      const w=t.length*6.7+14, cx=Math.min(Math.max(hb.x*S+SZ(hb.type)*S/2, w/2), GW*S-w/2), y=hb.y*S-6;
+      const w=t.length*6.7+14, cx=Math.min(Math.max(hb.x*S+DIM(hb.type,hb.rot)[0]*S/2, w/2), GW*S-w/2), y=hb.y*S-6;
       const yy = y<24 ? (hb.y+1)*S+28 : y;
       ov+=`<g pointer-events="none"><rect class="tip-box" x="${cx-w/2}" y="${yy-20}" width="${w}" height="22" rx="6"/><text class="tip-txt" x="${cx}" y="${yy-5}" text-anchor="middle">${t}</text></g>`;
     }
@@ -1026,7 +1032,7 @@ function endDrag(e,cancel){
   }
   if(d.kind==='move'&&d.moved&&!cancel){
     const x=d.cell.x-d.off.x, y=d.cell.y-d.off.y;
-    if(fits(d.b.type,x,y,d.b)){ commit(); d.b.x=x; d.b.y=y; changed(); }
+    if(fits(d.b.type,x,y,d.b,d.b.rot)){ commit(); d.b.x=x; d.b.y=y; changed(); }
   }
 }
 window.addEventListener('pointerup',e=>endDrag(e,false));
@@ -1039,10 +1045,10 @@ function interact(b,e,p){
 }
 
 /* ============ Edição ============ */
-function rotate(){ const b=sel&&byId(sel); if(!b) return; commit(); b.rot=(b.rot+1)%4; changed(); }
+function rotate(){ const b=sel&&byId(sel); if(!b) return; const r=(b.rot+1)%4; if(!fits(b.type,b.x,b.y,b,r)) return; commit(); b.rot=r; changed(); }
 function flip(){ const b=sel&&byId(sel); if(!b) return; commit(); b.flip=!b.flip; changed(); }
 function del(){ const b=sel&&byId(sel); if(!b) return; commit(); state.blocks=state.blocks.filter(x=>x!==b); sel=null; changed(); }
-function nudge(dx,dy){ const b=sel&&byId(sel); if(!b) return; const x=b.x+dx,y=b.y+dy; if(fits(b.type,x,y,b)){ commit(); b.x=x; b.y=y; changed(); } }
+function nudge(dx,dy){ const b=sel&&byId(sel); if(!b) return; const x=b.x+dx,y=b.y+dy; if(fits(b.type,x,y,b,b.rot)){ commit(); b.x=x; b.y=y; changed(); } }
 function undo(){ if(!undoS.length) return; redoS.push(JSON.stringify(state)); state=JSON.parse(undoS.pop()); sel=null; changed(); }
 function redo(){ if(!redoS.length) return; undoS.push(JSON.stringify(state)); state=JSON.parse(redoS.pop()); sel=null; changed(); }
 function setMode(m){
@@ -1195,37 +1201,37 @@ function initAudio(){ try{ actx=new (window.AudioContext||window.webkitAudioCont
 /* ============ Exemplos ============ */
 const B=(t,x,y,r,p)=>[t,x,y,r||0,p];
 const EX={
-  k1:{n:'Circuito 1 · Simples (interruptor + LED)',b:[B('battery',4,4,0,{v:3.7}),B('resistor',5,4,0,{r:220}),B('led',6,4,0,{color:'red'}),B('corner',7,4,1),B('wire',7,5,1),B('corner',7,6,2),B('wire',6,6,0),B('switch',5,6,0,{on:true}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0)]},
-  k2:{n:'Circuito 2 · Potenciómetro regula o brilho',b:[B('battery',3,3,0,{v:3.7}),B('pot',4,3,0,{r:1000,pos:0.3}),B('resistor',4,4,1,{r:100}),B('led',4,5,1,{color:'red'}),B('corner',4,6,2),B('wire',3,6,0),B('corner',2,6,3),B('wire',2,5,1),B('wire',2,4,1),B('corner',2,3,0)]},
-  k3:{n:'Circuito 3 · Dois interruptores, dois LEDs',b:[B('battery',1,4,3,{v:3.7}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('corner',5,1,1),B('switch',3,2,1,{on:true}),B('resistor',3,3,1,{r:220}),B('led',3,4,1,{color:'red'}),B('wire',3,5,1),B('switch',5,2,1,{on:false}),B('resistor',5,3,1,{r:220}),B('led',5,4,1,{color:'green'}),B('wire',5,5,1),B('wire',1,5,1),B('corner',1,6,3),B('wire',2,6,0),B('tee',3,6,2),B('wire',4,6,0),B('corner',5,6,2)]},
-  k4:{n:'Circuito 4 · Série vs paralelo',b:[B('corner',0,0,0),B('wire',1,0,0),B('battery',2,0,0,{v:5}),B('wire',3,0,0),B('corner',4,0,1),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('wire',0,5,1),B('wire',0,6,1),B('wire',0,7,1),B('wire',4,1,1),B('corner',2,2,0),B('wire',3,2,0),B('tee',4,2,2),B('wire',5,2,0),B('corner',6,2,1),B('button',2,3,1),B('button',6,3,1),B('resistor',2,4,1,{r:100}),B('corner',5,4,0),B('cross',6,4,0),B('corner',7,4,1),B('led',2,5,1,{color:'red'}),B('led',2,6,1,{color:'red'}),B('led',2,7,1,{color:'red'}),B('resistor',5,5,1,{r:220}),B('resistor',6,5,1,{r:220}),B('resistor',7,5,1,{r:220}),B('led',5,6,1,{color:'red'}),B('led',6,6,1,{color:'red'}),B('led',7,6,1,{color:'red'}),B('corner',5,7,3),B('cross',6,7,0),B('corner',7,7,2),B('corner',0,8,3),B('wire',1,8,0),B('tee',2,8,2),B('wire',3,8,0),B('wire',4,8,0),B('wire',5,8,0),B('corner',6,8,2)]},
-  k5:{n:'Circuito 5 · LDR: luz de presença',b:[B('corner',0,0,0),B('tee',1,0,0),B('resistor',2,0,0,{r:220}),B('corner',3,0,1),B('wire',0,1,1),B('resistor',1,1,1,{r:10000}),B('led',3,1,1,{color:'green'}),B('battery',0,2,3,{v:3.7}),B('tee',1,2,3),B('resistor',2,2,0,{r:4700}),B('npn',3,2,0),B('wire',0,3,1),B('ldr',1,3,1,{light:0.2}),B('wire',3,3,1),B('corner',0,4,3),B('tee',1,4,2),B('wire',2,4,0),B('corner',3,4,2)]},
-  k6:{n:'Circuito 6 · LED temporizado (condensador + transístor)',b:[B('battery',1,4,3,{v:3.7}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('wire',6,1,0),B('corner',7,1,1),B('button',3,2,1),B('diode',3,3,1),B('tee',3,4,3),B('capacitor',3,5,1,{c:470e-6}),B('wire',3,6,1),B('tee',3,7,2),B('resistor',4,4,0,{r:10000}),B('wire',5,4,0),B('wire',6,4,0),B('resistor',7,2,1,{r:220}),B('led',7,3,1,{color:'red'}),B('npn',7,4,0),B('wire',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0),B('wire',6,7,0)]},
+  k1:{n:'Circuito 1 · Simples (interruptor + LED)',b:[B('battery',4,4,0,{v:3.7}),B('resistor',6,4,0,{r:220}),B('led',7,4,0,{color:'red'}),B('corner',8,4,1),B('wire',8,5,1),B('corner',8,6,2),B('wire',7,6,0),B('switch',6,6,0,{on:true}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0),B('wire',5,6,0)]},
+  k2:{n:'Circuito 2 · Potenciómetro regula o brilho',b:[B('battery',3,3,0,{v:3.7}),B('pot',5,3,0,{r:1000,pos:0.3}),B('resistor',5,4,1,{r:100}),B('led',5,5,1,{color:'red'}),B('corner',5,6,2),B('wire',3,6,0),B('corner',2,6,3),B('wire',2,5,1),B('wire',2,4,1),B('corner',2,3,0),B('wire',4,6,0)]},
+  k3:{n:'Circuito 3 · Dois interruptores, dois LEDs',b:[B('battery',1,4,3,{v:3.7}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('corner',5,1,1),B('switch',3,2,1,{on:true}),B('resistor',3,3,1,{r:220}),B('led',3,4,1,{color:'red'}),B('wire',3,5,1),B('switch',5,2,1,{on:false}),B('resistor',5,3,1,{r:220}),B('led',5,4,1,{color:'green'}),B('wire',5,5,1),B('corner',1,6,3),B('wire',2,6,0),B('tee',3,6,2),B('wire',4,6,0),B('corner',5,6,2)]},
+  k4:{n:'Circuito 4 · Série vs paralelo',b:[B('corner',0,0,0),B('wire',1,0,0),B('battery',2,0,0,{v:5}),B('corner',4,0,1),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('wire',0,5,1),B('wire',0,6,1),B('wire',0,7,1),B('wire',4,1,1),B('corner',2,2,0),B('wire',3,2,0),B('tee',4,2,2),B('wire',5,2,0),B('corner',6,2,1),B('button',2,3,1),B('button',6,3,1),B('resistor',2,4,1,{r:100}),B('corner',5,4,0),B('cross',6,4,0),B('corner',7,4,1),B('led',2,5,1,{color:'red'}),B('led',2,6,1,{color:'red'}),B('led',2,7,1,{color:'red'}),B('resistor',5,5,1,{r:220}),B('resistor',6,5,1,{r:220}),B('resistor',7,5,1,{r:220}),B('led',5,6,1,{color:'red'}),B('led',6,6,1,{color:'red'}),B('led',7,6,1,{color:'red'}),B('corner',5,7,3),B('cross',6,7,0),B('corner',7,7,2),B('corner',0,8,3),B('wire',1,8,0),B('tee',2,8,2),B('wire',3,8,0),B('wire',4,8,0),B('wire',5,8,0),B('corner',6,8,2)]},
+  k5:{n:'Circuito 5 · LDR: luz de presença',b:[B('corner',0,0,0),B('tee',1,0,0),B('resistor',2,0,0,{r:220}),B('corner',3,0,1),B('wire',0,1,1),B('resistor',1,1,1,{r:10000}),B('led',3,1,1,{color:'green'}),B('battery',0,2,3,{v:3.7}),B('tee',1,2,3),B('resistor',2,2,0,{r:4700}),B('npn',3,2,0),B('ldr',1,3,1,{light:0.2}),B('wire',3,3,1),B('corner',0,4,3),B('tee',1,4,2),B('wire',2,4,0),B('corner',3,4,2)]},
+  k6:{n:'Circuito 6 · LED temporizado (condensador + transístor)',b:[B('battery',1,4,3,{v:3.7}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('wire',6,1,0),B('corner',7,1,1),B('button',3,2,1),B('diode',3,3,1),B('tee',3,4,3),B('capacitor',3,5,1,{c:470e-6}),B('wire',3,6,1),B('tee',3,7,2),B('resistor',4,4,0,{r:10000}),B('wire',5,4,0),B('wire',6,4,0),B('resistor',7,2,1,{r:220}),B('led',7,3,1,{color:'red'}),B('npn',7,4,0),B('wire',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0),B('wire',6,7,0)]},
   k7:{n:'Circuito 7 · Microcontrolador pisca três LEDs',b:[B('corner',0,0,0),B('wire',1,0,0),B('wire',2,0,0),B('corner',3,0,1),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('wire',0,5,1),B('wire',0,6,1),B('wire',0,7,1),B('wire',3,1,1),B('mcu',3,2,1,{hz:0.5}),B('corner',2,3,0),B('cross',3,3,0),B('corner',4,3,1),B('resistor',2,4,1,{r:220}),B('resistor',3,4,1,{r:220}),B('resistor',4,4,1,{r:220}),B('led',2,5,1,{color:'green'}),B('led',3,5,1,{color:'yellow'}),B('led',4,5,1,{color:'red'}),B('corner',2,6,3),B('cross',3,6,0),B('corner',4,6,2),B('wire',3,7,1),B('corner',0,8,3),B('wire',1,8,0),B('wire',2,8,0),B('corner',3,8,2)]},
-  k8:{n:'Circuito 8 · Piano eletrónico (555 + LM386)',b:[B('corner',0,0,0),B('tee',1,0,0),B('wire',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('wire',6,0,0),B('wire',7,0,0),B('wire',8,0,0),B('wire',9,0,0),B('wire',10,0,0),B('wire',11,0,0),B('wire',12,0,0),B('wire',13,0,0),B('tee',14,0,0),B('wire',15,0,0),B('corner',16,0,1),B('corner',0,10,3),B('tee',1,10,2),B('wire',2,10,0),B('tee',3,10,2),B('wire',4,10,0),B('wire',5,10,0),B('wire',6,10,0),B('wire',7,10,0),B('wire',8,10,0),B('wire',9,10,0),B('wire',10,10,0),B('wire',11,10,0),B('wire',12,10,0),B('tee',13,10,2),B('tee',14,10,2),B('tee',15,10,2),B('corner',16,10,2),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('battery',0,5,3,{"v": 5}),B('wire',0,6,1),B('wire',0,7,1),B('wire',0,8,1),B('wire',0,9,1),B('capacitor',1,1,1,{"c": 0.0001}),B('wire',1,2,1),B('wire',1,3,1),B('wire',1,4,1),B('wire',1,5,1),B('wire',1,6,1),B('wire',1,7,1),B('wire',1,8,1),B('wire',1,9,1),B('wire',3,1,1),B('ne555',3,2,0,{"mode": "ext", "kind": "tlc", "c": 1e-08}),B('wire',3,3,1),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('bridge',3,7,0),B('wire',3,8,1),B('wire',3,9,1),B('corner',2,2,0),B('wire',2,3,1),B('wire',2,4,1),B('wire',2,5,1),B('wire',2,6,1),B('corner',2,7,3),B('wire',4,7,0),B('tee',4,2,0),B('wire',4,3,1),B('corner',4,4,3),B('tee',5,4,0),B('button',5,5,1,{"note": "Dó"}),B('resistor',5,6,1,{"r": 270000}),B('tee',5,7,2),B('tee',6,4,0),B('button',6,5,1,{"note": "Ré"}),B('resistor',6,6,1,{"r": 240000}),B('tee',6,7,2),B('tee',7,4,0),B('button',7,5,1,{"note": "Mi"}),B('resistor',7,6,1,{"r": 220000}),B('tee',7,7,2),B('tee',8,4,0),B('button',8,5,1,{"note": "Fá"}),B('resistor',8,6,1,{"r": 200000}),B('tee',8,7,2),B('tee',9,4,0),B('button',9,5,1,{"note": "Sol"}),B('resistor',9,6,1,{"r": 180000}),B('tee',9,7,2),B('tee',10,4,0),B('button',10,5,1,{"note": "Lá"}),B('resistor',10,6,1,{"r": 160000}),B('tee',10,7,2),B('tee',11,4,0),B('button',11,5,1,{"note": "Si"}),B('resistor',11,6,1,{"r": 150000}),B('tee',11,7,2),B('corner',12,4,1),B('button',12,5,1,{"note": "Dó'"}),B('resistor',12,6,1,{"r": 130000}),B('corner',12,7,2),B('capacitor',5,2,0,{"c": 1e-05}),B('wire',6,2,0),B('wire',7,2,0),B('wire',8,2,0),B('wire',9,2,0),B('wire',10,2,0),B('wire',11,2,0),B('wire',12,2,0),B('corner',13,2,1),B('tee',13,3,3),B('resistor',13,4,1,{"r": 10000}),B('wire',13,5,1),B('wire',13,6,1),B('wire',13,7,1),B('wire',13,8,1),B('wire',13,9,1),B('wire',14,1,1),B('wire',14,2,1),B('lm386',14,3,0,{"gain": 20}),B('wire',14,4,1),B('wire',14,5,1),B('wire',14,6,1),B('wire',14,7,1),B('wire',14,8,1),B('wire',14,9,1),B('corner',15,3,1),B('speaker',15,4,1),B('wire',15,5,1),B('wire',15,6,1),B('wire',15,7,1),B('wire',15,8,1),B('wire',15,9,1),B('capacitor',16,1,1,{"c": 0.0001}),B('wire',16,2,1),B('wire',16,3,1),B('wire',16,4,1),B('wire',16,5,1),B('wire',16,6,1),B('wire',16,7,1),B('wire',16,8,1),B('wire',16,9,1)]},
-  k9:{n:'Circuito 9 · Piano de potenciómetro (tom contínuo)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('wire',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('corner',1,1,0),B('wire',1,2,1),B('wire',1,3,1),B('corner',1,4,3),B('ne555',2,1,0,{"mode": "ext", "kind": "tlc", "c": 1e-08}),B('wire',2,2,1),B('wire',2,3,1),B('bridge',2,4,0),B('tee',3,1,0),B('button',3,2,1,{"note": "Tocar"}),B('resistor',3,3,1,{"r": 130000}),B('pot',3,4,1,{"r": 250000, "pos": 0.5}),B('capacitor',4,1,0,{"c": 1e-05}),B('corner',5,1,1),B('tee',5,2,3),B('resistor',5,3,1,{"r": 10000}),B('wire',5,4,1),B('wire',6,1,1),B('lm386',6,2,0,{"gain": 20}),B('wire',6,3,1),B('wire',6,4,1),B('corner',7,2,1),B('speaker',7,3,1),B('wire',7,4,1),B('corner',0,5,3),B('wire',1,5,0),B('tee',2,5,2),B('wire',3,5,0),B('wire',4,5,0),B('tee',5,5,2),B('tee',6,5,2),B('corner',7,5,2)]},
-  k10:{n:'Circuito 10 · Pisca-pisca dos bombeiros (555)',b:[B('corner',0,0,0),B('tee',1,0,0),B('wire',2,0,0),B('corner',3,0,1),B('wire',0,1,1),B('wire',0,2,1),B('battery',0,3,3,{"v": 5}),B('wire',0,4,1),B('wire',0,5,1),B('corner',0,6,3),B('wire',1,1,1),B('ne555',1,2,0,{"mode": "ast", "kind": "ne", "r1": 10000, "r2": 47000, "c": 1e-05}),B('wire',1,3,1),B('wire',1,4,1),B('wire',1,5,1),B('tee',1,6,2),B('resistor',3,1,1,{"r": 220}),B('led',3,2,1,{"color": "blue"}),B('corner',3,3,2),B('corner',2,2,1),B('tee',2,3,3),B('resistor',2,4,1,{"r": 220}),B('led',2,5,1,{"color": "red"}),B('corner',2,6,2)]},
-  k11:{n:'Circuito 11 · Pisca-pisca só com transístores',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('resistor',2,1,1,{"r": 47000}),B('wire',2,2,1),B('tee',2,3,1),B('resistor',3,1,1,{"r": 47000}),B('wire',3,2,1),B('tee',3,3,3),B('capacitor',1,3,0,{"c": 1e-05}),B('capacitor',4,3,2,{"c": 1e-05}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3,{"v": 5}),B('wire',6,2,1),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
-  k12:{n:'Circuito 12 · Alarme de gaveta (LDR + besouro)',b:[B('corner',0,0,0),B('tee',1,0,0),B('corner',2,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,2,1),B('wire',0,3,1),B('corner',0,4,3),B('ldr',1,1,1,{"light": 0.1}),B('tee',1,2,3),B('resistor',1,3,1,{"r": 10000}),B('tee',1,4,2),B('buzzer',2,1,1),B('npn',2,2,0),B('wire',2,3,1),B('corner',2,4,2)]},
-  k13:{n:'Circuito 13 · Memória de 1 bit (biestável com 2 transístores)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('button',2,1,1,{"note": "Azul"}),B('resistor',2,2,1,{"r": 10000}),B('tee',2,3,1),B('button',3,1,1,{"note": "Verm."}),B('resistor',3,2,1,{"r": 10000}),B('tee',3,3,3),B('resistor',1,3,0,{"r": 10000}),B('resistor',4,3,0,{"r": 10000}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3,{"v": 5}),B('wire',6,2,1),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
-  k14:{n:'Circuito 14 · Teremim de luz (555 + LDR + LM386)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('wire',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('corner',1,1,0),B('wire',1,2,1),B('wire',1,3,1),B('corner',1,4,3),B('ne555',2,1,0,{"mode": "ext", "kind": "tlc", "c": 1e-07}),B('wire',2,2,1),B('wire',2,3,1),B('bridge',2,4,0),B('tee',3,1,0),B('resistor',3,2,1,{"r": 10000}),B('ldr',3,3,1,{"light": 0.8}),B('corner',3,4,2),B('capacitor',4,1,0,{"c": 1e-05}),B('corner',5,1,1),B('tee',5,2,3),B('resistor',5,3,1,{"r": 10000}),B('wire',5,4,1),B('wire',6,1,1),B('lm386',6,2,0,{"gain": 20}),B('wire',6,3,1),B('wire',6,4,1),B('corner',7,2,1),B('speaker',7,3,1),B('wire',7,4,1),B('corner',0,5,3),B('wire',1,5,0),B('tee',2,5,2),B('wire',3,5,0),B('wire',4,5,0),B('tee',5,5,2),B('tee',6,5,2),B('corner',7,5,2)]},
+  k8:{n:'Circuito 8 · Piano eletrónico (555 + LM386)',b:[B('corner',0,0,0),B('tee',1,0,0),B('wire',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('wire',6,0,0),B('wire',7,0,0),B('wire',8,0,0),B('wire',9,0,0),B('wire',10,0,0),B('wire',11,0,0),B('wire',12,0,0),B('wire',13,0,0),B('tee',14,0,0),B('wire',15,0,0),B('corner',16,0,1),B('corner',0,10,3),B('tee',1,10,2),B('wire',2,10,0),B('tee',3,10,2),B('wire',4,10,0),B('wire',5,10,0),B('wire',6,10,0),B('wire',7,10,0),B('wire',8,10,0),B('wire',9,10,0),B('wire',10,10,0),B('wire',11,10,0),B('wire',12,10,0),B('tee',13,10,2),B('tee',14,10,2),B('tee',15,10,2),B('corner',16,10,2),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('wire',0,4,1),B('battery',0,5,3,{"v": 5}),B('wire',0,7,1),B('wire',0,8,1),B('wire',0,9,1),B('capacitor',1,1,1,{"c": 0.0001}),B('wire',1,2,1),B('wire',1,3,1),B('wire',1,4,1),B('wire',1,5,1),B('wire',1,6,1),B('wire',1,7,1),B('wire',1,8,1),B('wire',1,9,1),B('wire',3,1,1),B('ne555',3,2,0,{"mode": "ext", "kind": "tlc", "c": 1e-08}),B('wire',3,3,1),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('bridge',3,7,0),B('wire',3,8,1),B('wire',3,9,1),B('corner',2,2,0),B('wire',2,3,1),B('wire',2,4,1),B('wire',2,5,1),B('wire',2,6,1),B('corner',2,7,3),B('wire',4,7,0),B('tee',4,2,0),B('wire',4,3,1),B('corner',4,4,3),B('tee',5,4,0),B('button',5,5,1,{"note": "Dó"}),B('resistor',5,6,1,{"r": 270000}),B('tee',5,7,2),B('tee',6,4,0),B('button',6,5,1,{"note": "Ré"}),B('resistor',6,6,1,{"r": 240000}),B('tee',6,7,2),B('tee',7,4,0),B('button',7,5,1,{"note": "Mi"}),B('resistor',7,6,1,{"r": 220000}),B('tee',7,7,2),B('tee',8,4,0),B('button',8,5,1,{"note": "Fá"}),B('resistor',8,6,1,{"r": 200000}),B('tee',8,7,2),B('tee',9,4,0),B('button',9,5,1,{"note": "Sol"}),B('resistor',9,6,1,{"r": 180000}),B('tee',9,7,2),B('tee',10,4,0),B('button',10,5,1,{"note": "Lá"}),B('resistor',10,6,1,{"r": 160000}),B('tee',10,7,2),B('tee',11,4,0),B('button',11,5,1,{"note": "Si"}),B('resistor',11,6,1,{"r": 150000}),B('tee',11,7,2),B('corner',12,4,1),B('button',12,5,1,{"note": "Dó'"}),B('resistor',12,6,1,{"r": 130000}),B('corner',12,7,2),B('capacitor',5,2,0,{"c": 1e-05}),B('wire',6,2,0),B('wire',7,2,0),B('wire',8,2,0),B('wire',9,2,0),B('wire',10,2,0),B('wire',11,2,0),B('wire',12,2,0),B('corner',13,2,1),B('tee',13,3,3),B('resistor',13,4,1,{"r": 10000}),B('wire',13,5,1),B('wire',13,6,1),B('wire',13,7,1),B('wire',13,8,1),B('wire',13,9,1),B('wire',14,1,1),B('wire',14,2,1),B('lm386',14,3,0,{"gain": 20}),B('wire',14,4,1),B('wire',14,5,1),B('wire',14,6,1),B('wire',14,7,1),B('wire',14,8,1),B('wire',14,9,1),B('corner',15,3,1),B('speaker',15,4,1),B('wire',15,5,1),B('wire',15,6,1),B('wire',15,7,1),B('wire',15,8,1),B('wire',15,9,1),B('capacitor',16,1,1,{"c": 0.0001}),B('wire',16,2,1),B('wire',16,3,1),B('wire',16,4,1),B('wire',16,5,1),B('wire',16,6,1),B('wire',16,7,1),B('wire',16,8,1),B('wire',16,9,1)]},
+  k9:{n:'Circuito 9 · Piano de potenciómetro (tom contínuo)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('wire',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,3,1),B('wire',0,4,1),B('corner',1,1,0),B('wire',1,2,1),B('wire',1,3,1),B('corner',1,4,3),B('ne555',2,1,0,{"mode": "ext", "kind": "tlc", "c": 1e-08}),B('wire',2,2,1),B('wire',2,3,1),B('bridge',2,4,0),B('tee',3,1,0),B('button',3,2,1,{"note": "Tocar"}),B('resistor',3,3,1,{"r": 130000}),B('pot',3,4,1,{"r": 250000, "pos": 0.5}),B('capacitor',4,1,0,{"c": 1e-05}),B('corner',5,1,1),B('tee',5,2,3),B('resistor',5,3,1,{"r": 10000}),B('wire',5,4,1),B('wire',6,1,1),B('lm386',6,2,0,{"gain": 20}),B('wire',6,3,1),B('wire',6,4,1),B('corner',7,2,1),B('speaker',7,3,1),B('wire',7,4,1),B('corner',0,5,3),B('wire',1,5,0),B('tee',2,5,2),B('wire',3,5,0),B('wire',4,5,0),B('tee',5,5,2),B('tee',6,5,2),B('corner',7,5,2)]},
+  k10:{n:'Circuito 10 · Pisca-pisca dos bombeiros (555)',b:[B('corner',0,0,0),B('tee',1,0,0),B('wire',2,0,0),B('corner',3,0,1),B('wire',0,1,1),B('wire',0,2,1),B('battery',0,3,3,{"v": 5}),B('wire',0,5,1),B('corner',0,6,3),B('wire',1,1,1),B('ne555',1,2,0,{"mode": "ast", "kind": "ne", "r1": 10000, "r2": 47000, "c": 1e-05}),B('wire',1,3,1),B('wire',1,4,1),B('wire',1,5,1),B('tee',1,6,2),B('resistor',3,1,1,{"r": 220}),B('led',3,2,1,{"color": "blue"}),B('corner',3,3,2),B('corner',2,2,1),B('tee',2,3,3),B('resistor',2,4,1,{"r": 220}),B('led',2,5,1,{"color": "red"}),B('corner',2,6,2)]},
+  k11:{n:'Circuito 11 · Pisca-pisca só com transístores',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('resistor',2,1,1,{"r": 47000}),B('wire',2,2,1),B('tee',2,3,1),B('resistor',3,1,1,{"r": 47000}),B('wire',3,2,1),B('tee',3,3,3),B('capacitor',1,3,0,{"c": 1e-05}),B('capacitor',4,3,2,{"c": 1e-05}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3,{"v": 5}),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
+  k12:{n:'Circuito 12 · Alarme de gaveta (LDR + besouro)',b:[B('corner',0,0,0),B('tee',1,0,0),B('corner',2,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,3,1),B('corner',0,4,3),B('ldr',1,1,1,{"light": 0.1}),B('tee',1,2,3),B('resistor',1,3,1,{"r": 10000}),B('tee',1,4,2),B('buzzer',2,1,1),B('npn',2,2,0),B('wire',2,3,1),B('corner',2,4,2)]},
+  k13:{n:'Circuito 13 · Memória de 1 bit (biestável com 2 transístores)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('button',2,1,1,{"note": "Azul"}),B('resistor',2,2,1,{"r": 10000}),B('tee',2,3,1),B('button',3,1,1,{"note": "Verm."}),B('resistor',3,2,1,{"r": 10000}),B('tee',3,3,3),B('resistor',1,3,0,{"r": 10000}),B('resistor',4,3,0,{"r": 10000}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3,{"v": 5}),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
+  k14:{n:'Circuito 14 · Teremim de luz (555 + LDR + LM386)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('wire',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('battery',0,1,3,{"v": 5}),B('wire',0,3,1),B('wire',0,4,1),B('corner',1,1,0),B('wire',1,2,1),B('wire',1,3,1),B('corner',1,4,3),B('ne555',2,1,0,{"mode": "ext", "kind": "tlc", "c": 1e-07}),B('wire',2,2,1),B('wire',2,3,1),B('bridge',2,4,0),B('tee',3,1,0),B('resistor',3,2,1,{"r": 10000}),B('ldr',3,3,1,{"light": 0.8}),B('corner',3,4,2),B('capacitor',4,1,0,{"c": 1e-05}),B('corner',5,1,1),B('tee',5,2,3),B('resistor',5,3,1,{"r": 10000}),B('wire',5,4,1),B('wire',6,1,1),B('lm386',6,2,0,{"gain": 20}),B('wire',6,3,1),B('wire',6,4,1),B('corner',7,2,1),B('speaker',7,3,1),B('wire',7,4,1),B('corner',0,5,3),B('wire',1,5,0),B('tee',2,5,2),B('wire',3,5,0),B('wire',4,5,0),B('tee',5,5,2),B('tee',6,5,2),B('corner',7,5,2)]},
   k15:{n:'Circuito 15 · Semáforo com botão de peão (microcontrolador 2×2)',b:[B('mcu2',2,3,0,{"prog": "peao", "v": 5}),B('resistor',2,2,1,{"r": 220}),B('led',2,1,3,{"color": "red"}),B('resistor',3,2,1,{"r": 220}),B('led',3,1,3,{"color": "yellow"}),B('resistor',4,3,0,{"r": 220}),B('led',5,3,0,{"color": "green"}),B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('wire',6,1,1),B('wire',6,2,1),B('corner',6,3,2),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('corner',0,4,3),B('tee',1,4,0),B('button',1,5,1,{"note": "Peão"}),B('corner',1,6,3),B('corner',2,6,2),B('wire',2,5,1)]},
-  led:{n:'LED com resistência',b:[B('battery',4,4,0,{v:3.7}),B('resistor',5,4,0,{r:220}),B('led',6,4,0,{color:'red'}),B('corner',7,4,1),B('wire',7,5,1),B('corner',7,6,2),B('wire',6,6,0),B('switch',5,6,0,{on:true}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0)]},
-  burn:{n:'LED sem resistência',b:[B('battery',4,4,0,{v:3.7}),B('wire',5,4,0),B('led',6,4,0,{color:'blue'}),B('corner',7,4,1),B('wire',7,5,1),B('corner',7,6,2),B('wire',6,6,0),B('switch',5,6,0,{on:false}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0)]},
-  pot:{n:'Potenciómetro controla o brilho',b:[B('battery',3,3,0),B('pot',4,3,0,{r:10000,pos:0.05}),B('corner',5,3,1),B('wire',5,4,1),B('wire',5,5,1),B('corner',5,6,2),B('resistor',4,4,1,{r:100}),B('led',4,5,1,{color:'green'}),B('tee',4,6,2),B('wire',3,6,0),B('corner',2,6,3),B('wire',2,5,1),B('wire',2,4,1),B('corner',2,3,0)]},
-  npn:{n:'Transístor como interruptor',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'yellow'}),B('npn',6,4,0),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('button',3,2,1),B('wire',3,3,1),B('corner',3,4,3),B('wire',4,4,0),B('resistor',5,4,0,{r:10000}),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',3,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
-  cap:{n:'Condensador mantém o LED aceso',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('button',2,1,0),B('resistor',3,1,0,{r:100}),B('tee',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('capacitor',4,2,1,{c:2200e-6}),B('wire',4,3,1),B('wire',4,4,1),B('wire',4,5,1),B('wire',4,6,1),B('tee',4,7,2),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'green'}),B('wire',6,4,1),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',3,7,0),B('wire',5,7,0)]},
+  led:{n:'LED com resistência',b:[B('battery',4,4,0,{v:3.7}),B('resistor',6,4,0,{r:220}),B('led',7,4,0,{color:'red'}),B('corner',8,4,1),B('wire',8,5,1),B('corner',8,6,2),B('wire',7,6,0),B('switch',6,6,0,{on:true}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0),B('wire',5,6,0)]},
+  burn:{n:'LED sem resistência',b:[B('battery',4,4,0,{v:3.7}),B('led',6,4,0,{color:'blue'}),B('corner',7,4,1),B('wire',7,5,1),B('corner',7,6,2),B('wire',6,6,0),B('switch',5,6,0,{on:false}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0)]},
+  pot:{n:'Potenciómetro controla o brilho',b:[B('battery',3,3,0),B('pot',5,3,0,{r:10000,pos:0.05}),B('corner',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',6,6,2),B('resistor',5,4,1,{r:100}),B('led',5,5,1,{color:'green'}),B('tee',5,6,2),B('wire',3,6,0),B('corner',2,6,3),B('wire',2,5,1),B('wire',2,4,1),B('corner',2,3,0),B('wire',4,6,0)]},
+  npn:{n:'Transístor como interruptor',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'yellow'}),B('npn',6,4,0),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('button',3,2,1),B('wire',3,3,1),B('corner',3,4,3),B('wire',4,4,0),B('resistor',5,4,0,{r:10000}),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',3,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
+  cap:{n:'Condensador mantém o LED aceso',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('button',2,1,0),B('resistor',3,1,0,{r:100}),B('tee',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('capacitor',4,2,1,{c:2200e-6}),B('wire',4,3,1),B('wire',4,4,1),B('wire',4,5,1),B('wire',4,6,1),B('tee',4,7,2),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'green'}),B('wire',6,4,1),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',3,7,0),B('wire',5,7,0)]},
   mcu:{n:'Microcontrolador a piscar um LED',b:[B('mcu',2,3,0,{hz:1}),B('resistor',3,3,0,{r:220}),B('led',4,3,0,{color:'red'}),B('corner',5,3,1),B('wire',5,4,1),B('corner',5,5,2),B('wire',4,5,0),B('wire',3,5,0),B('wire',2,5,0),B('corner',1,5,3),B('wire',1,4,1),B('corner',1,3,0)]},
-  ldr:{n:'LDR: luz de presença (acende no escuro)',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'yellow'}),B('npn',6,4,0),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('resistor',3,2,1,{r:10000}),B('wire',3,3,1),B('tee',3,4,3),B('wire',4,4,0),B('resistor',5,4,0,{r:1000}),B('ldr',3,5,1,{light:0.9}),B('wire',3,6,1),B('tee',3,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
-  ne555:{n:'555 a piscar um LED',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('corner',3,1,1),B('wire',3,2,1),B('ne555',3,3,0,{mode:'ast',r1:10000,r2:68000,c:10e-6}),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('resistor',4,3,0,{r:220}),B('led',5,3,0,{color:'red'}),B('corner',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
-  mono:{n:'555 temporizador (luz de escada)',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('wire',3,1,0),B('corner',4,1,1),B('wire',4,2,1),B('ne555',4,3,0,{mode:'mono',r1:47000,c:100e-6}),B('corner',3,3,0),B('button',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('wire',4,4,1),B('wire',4,5,1),B('wire',4,6,1),B('tee',4,7,2),B('resistor',5,3,0,{r:220}),B('led',6,3,0,{color:'yellow'}),B('corner',7,3,1),B('wire',7,4,1),B('wire',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',5,7,0),B('wire',6,7,0)]},
-  audio:{n:'555 + LM386: tom no altifalante',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('wire',3,2,1),B('ne555',3,3,0,{mode:'ast',r1:1000,r2:4700,c:1e-7}),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('wire',4,3,0),B('corner',5,3,1),B('pot',5,4,3,{r:10000,pos:0.03}),B('wire',5,5,1),B('wire',5,6,1),B('tee',5,7,2),B('wire',6,2,1),B('wire',6,3,1),B('lm386',6,4,0,{gain:20}),B('wire',6,5,1),B('wire',6,6,1),B('tee',6,7,2),B('corner',7,4,1),B('speaker',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,5,1),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0)]},
-  motor:{n:'Motor e lâmpada em paralelo',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('switch',2,1,0,{on:true}),B('tee',3,1,0),B('wire',4,1,0),B('corner',5,1,1),B('motor',3,2,1),B('wire',3,3,1),B('wire',3,4,1),B('wire',3,5,1),B('tee',3,6,2),B('lamp',5,2,1),B('wire',5,3,1),B('wire',5,4,1),B('wire',5,5,1),B('corner',5,6,2),B('wire',4,6,0),B('wire',1,5,1),B('corner',1,6,3),B('wire',2,6,0)]},
+  ldr:{n:'LDR: luz de presença (acende no escuro)',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'yellow'}),B('npn',6,4,0),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('resistor',3,2,1,{r:10000}),B('wire',3,3,1),B('tee',3,4,3),B('wire',4,4,0),B('resistor',5,4,0,{r:1000}),B('ldr',3,5,1,{light:0.9}),B('wire',3,6,1),B('tee',3,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
+  ne555:{n:'555 a piscar um LED',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('corner',3,1,1),B('wire',3,2,1),B('ne555',3,3,0,{mode:'ast',r1:10000,r2:68000,c:10e-6}),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('resistor',4,3,0,{r:220}),B('led',5,3,0,{color:'red'}),B('corner',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
+  mono:{n:'555 temporizador (luz de escada)',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('wire',3,1,0),B('corner',4,1,1),B('wire',4,2,1),B('ne555',4,3,0,{mode:'mono',r1:47000,c:100e-6}),B('corner',3,3,0),B('button',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('wire',4,4,1),B('wire',4,5,1),B('wire',4,6,1),B('tee',4,7,2),B('resistor',5,3,0,{r:220}),B('led',6,3,0,{color:'yellow'}),B('corner',7,3,1),B('wire',7,4,1),B('wire',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',5,7,0),B('wire',6,7,0)]},
+  audio:{n:'555 + LM386: tom no altifalante',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('wire',3,2,1),B('ne555',3,3,0,{mode:'ast',r1:1000,r2:4700,c:1e-7}),B('wire',3,4,1),B('wire',3,5,1),B('wire',3,6,1),B('tee',3,7,2),B('wire',4,3,0),B('corner',5,3,1),B('pot',5,4,3,{r:10000,pos:0.03}),B('wire',5,5,1),B('wire',5,6,1),B('tee',5,7,2),B('wire',6,2,1),B('wire',6,3,1),B('lm386',6,4,0,{gain:20}),B('wire',6,5,1),B('wire',6,6,1),B('tee',6,7,2),B('corner',7,4,1),B('speaker',7,5,1),B('wire',7,6,1),B('corner',7,7,2),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',4,7,0)]},
+  motor:{n:'Motor e lâmpada em paralelo',b:[B('battery',1,4,3,{v:5}),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('switch',2,1,0,{on:true}),B('tee',3,1,0),B('wire',4,1,0),B('corner',5,1,1),B('motor',3,2,1),B('wire',3,3,1),B('wire',3,4,1),B('wire',3,5,1),B('tee',3,6,2),B('lamp',5,2,1),B('wire',5,3,1),B('wire',5,4,1),B('wire',5,5,1),B('corner',5,6,2),B('wire',4,6,0),B('corner',1,6,3),B('wire',2,6,0)]},
 };
 function loadExample(k){
   const ex=EX[k]; if(!ex) return;
   commit();
-  const xs=ex.b.map(e=>e[1]), ys=ex.b.map(e=>e[2]), xe=ex.b.map(e=>e[1]+SZ(e[0])-1), ye=ex.b.map(e=>e[2]+SZ(e[0])-1);
+  const xs=ex.b.map(e=>e[1]), ys=ex.b.map(e=>e[2]), xe=ex.b.map(e=>e[1]+DIM(e[0],e[3])[0]-1), ye=ex.b.map(e=>e[2]+DIM(e[0],e[3])[1]-1);
   const dx=Math.floor((GW-(Math.max(...xe)-Math.min(...xs)+1))/2)-Math.min(...xs);
   const dy=Math.floor((GH-(Math.max(...ye)-Math.min(...ys)+1))/2)-Math.min(...ys);
   state={blocks:[],nextId:1};
@@ -1236,6 +1242,22 @@ function loadExample(k){
 
 /* ============ Ficheiro ============ */
 function openModal(){ $('json').value=JSON.stringify({app:'Bancada criETiva',versao:1,blocos:state.blocks},null,1); $('j-msg').textContent=''; $('modal').hidden=false; }
+/* Circuitos guardados antes da bateria 2×1: a bateria passa a ocupar também a quadrícula em linha
+   com os polos (absorve um fio reto que lá esteja, do lado + ou do lado −). */
+function migrate(blocks){
+  if(!blocks.some(b=>b.type==='battery'&&!b.v2)) return blocks;
+  const occ=new Map(); blocks.forEach(b=>{ if(b.type!=='battery') occ.set(b.x+','+b.y,b); });
+  const drop=new Set();
+  for(const b of blocks){
+    if(b.type!=='battery'||b.v2) continue;
+    const horiz=(b.rot|0)%2===0, steps=horiz?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+    let done=false;
+    for(const [dx,dy] of steps){ const q=occ.get((b.x+dx)+','+(b.y+dy)); if(q&&q.type==='wire'&&(q.rot|0)%2===(b.rot|0)%2&&!drop.has(q)){ drop.add(q); b.x=Math.min(b.x,b.x+dx); b.y=Math.min(b.y,b.y+dy); done=true; break; } }
+    if(!done) for(const [dx,dy] of steps){ if(!occ.has((b.x+dx)+','+(b.y+dy))){ b.x=Math.min(b.x,b.x+dx); b.y=Math.min(b.y,b.y+dy); break; } }
+    b.v2=true;
+  }
+  return blocks.filter(b=>!drop.has(b));
+}
 function loadJSON(txt){
   try{
     const d=JSON.parse(txt), arr=Array.isArray(d)?d:(d.blocos||d.blocks);
@@ -1243,7 +1265,7 @@ function loadJSON(txt){
     const ok=arr.filter(b=>TYPES[b.type]&&Number.isInteger(b.x)&&Number.isInteger(b.y)&&inGrid(b.x,b.y));
     commit();
     state={blocks:[],nextId:1};
-    for(const b of ok){ if(!fits(b.type,b.x,b.y)) continue; const nb=mk(b.type,b.x,b.y,(b.rot|0)%4,b.props); nb.flip=!!b.flip; state.blocks.push(nb); }
+    for(const b of migrate(ok)){ if(!fits(b.type,b.x,b.y,null,(b.rot|0)%4)) continue; const nb=mk(b.type,b.x,b.y,(b.rot|0)%4,b.props); nb.flip=!!b.flip; state.blocks.push(nb); }
     sel=null; resetSim(); changed();
     $('j-msg').textContent=`Abertos ${state.blocks.length} blocos.`;
   }catch(e){ $('j-msg').textContent='Não consegui ler este texto como circuito ('+e.message+'). Confirma que copiaste o JSON completo.'; }
@@ -1289,7 +1311,7 @@ renderStatic();
 let loaded=false;
 try{
   const s=localStorage.getItem('criETiva-bancada-v1');
-  if(s){ const d=JSON.parse(s); if(d&&Array.isArray(d.blocks)&&d.blocks.length){ state=d; loaded=true; } }
+  if(s){ const d=JSON.parse(s); if(d&&Array.isArray(d.blocks)&&d.blocks.length){ d.blocks=migrate(d.blocks); state=d; loaded=true; } }
 }catch(e){}
 if(!loaded){ loadExample('led'); undoS=[]; }
 changed();
