@@ -164,7 +164,7 @@ h3{font-size:1.22rem;line-height:1.25;letter-spacing:-.02em}
 .bk.pin i{background:rgba(0,0,0,.2);color:#fff}
 .bk.pin i::after{content:"";display:inline-block;margin:0 0 2px 6px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;vertical-align:middle}
 .bk .slot{display:flex;flex-direction:column;gap:3px;min-height:14px;margin:5px 0 6px 12px;padding:4px 0 4px 4px;border-radius:5px 0 0 5px;background:#fff}
-.bk.ev{padding:8px 0 10px 11px;background:#2F8A62}
+.bk.ev{padding:8px 0 10px 11px;background:#22704F}
 .bk.pin{background:#C43C3C}
 .bk.time{background:#D9B52C;color:var(--ink)}
 .cc{margin:0;padding:22px 20px;overflow:auto;border-left:1px solid var(--line);background:#FBFAF6;color:#1E2A24;font:12.5px/1.65 var(--mono)}
