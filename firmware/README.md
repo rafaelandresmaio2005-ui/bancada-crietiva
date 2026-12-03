@@ -14,8 +14,8 @@ O subconjunto de C é o do simulador do site (`site/mcu/crietiva-c.js`): os mesm
 
 | Placa | Ambiente PlatformIO | Estado |
 |---|---|---|
-| ESP32 DevKit (ESP32-WROOM-32) | `esp32dev` | Escrito para o núcleo Arduino-ESP32; **ainda não testado numa placa** |
-| Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila com avr-gcc: 14,8 KB de flash (limite 16 KB) e 1 055 B de RAM estática; **ainda não testado numa placa** |
+| ESP32 DevKit (ESP32-WROOM-32) | `esp32dev` | Compila no CI (PlatformIO, Arduino-ESP32 4.0): 323 KB de flash e 34 KB de RAM; **ainda não testado numa placa** |
+| Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila no CI (PlatformIO, núcleo Arduino AVR 5.4): 14 118 B de flash (86 % dos 16 KB disponíveis) e 1 034 B de RAM estática; **ainda não testado numa placa** |
 | PC (testes) | `test/host` | 36 testes passam (programas iguais ao site + protocolo) |
 
 ## Ligações no protótipo ESP32 (remapeamento)
@@ -67,7 +67,7 @@ O mesmo firmware corre num Arduino Uno com o Optiboot 8, o que permite testar an
 ### Memória do ATmega328P
 
 - Programa do aluno: flash **004000h–005FFFh** (8 KB, 64 páginas de 128 B), como no D2.a. O registo de programa válido (marca, comprimento e CRC, 5 B) fica na EEPROM *(proposta: o D2.a não diz onde fica)*.
-- O firmware tem de caber abaixo de 004000h: ocupa 14,8 KB dos 16 KB. Para ter margem, a zona do programa pode passar para **005E00h–007DFFh** (logo abaixo do Optiboot, que começa em 7E00h), o que deixa 23,5 KB para o firmware. É só mudar `PROG_BASE` em `src/store_avr.cpp` e `board_upload.maximum_size` no `platformio.ini`. **Por decidir.**
+- O firmware tem de caber abaixo de 004000h: ocupa 14 118 B dos 16 384 B (sobram 2 266 B). Para ter margem, a zona do programa pode passar para **005E00h–007DFFh** (logo abaixo do Optiboot, que começa em 7E00h), o que deixa 23,5 KB para o firmware. É só mudar `PROG_BASE` em `src/store_avr.cpp` e `board_upload.maximum_size` no `platformio.ini`. **Por decidir.**
 - Limites da máquina virtual no AVR: 48 variáveis globais, 64 células de pilha (argumentos, variáveis locais e contas) e 16 chamadas encadeadas. No ESP32: 255, 255 e 64. O site avisa antes de enviar um programa com globais a mais.
 
 ## Diferenças em relação ao simulador do site
