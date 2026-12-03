@@ -17,8 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyserial
       - run: make -C firmware/test/host
       - run: node firmware/test/run_tests.js
+      - run: python3 firmware/test/teste_verificar_bloco.py
 
   compilar:
     name: Compilar (${{ matrix.env }})

@@ -41,8 +41,9 @@ Para usar outros pinos, muda só a tabela `BOARD_PIN` (evitar os GPIO 0, 2, 5, 1
 
 1. Instalar o [PlatformIO](https://platformio.org/install) (extensão do VS Code ou `pip install platformio`).
 2. Ligar o ESP32 por USB e, nesta pasta: `pio run -e esp32dev -t upload`
-3. Abrir o editor no Chrome ou no Edge (`.../site/programar.html`, no GitHub Pages), escolher ou escrever um programa e carregar em **Enviar para o bloco (USB)**. O browser pergunta qual é a porta.
-4. O programa começa logo a correr e fica guardado: volta a correr sozinho sempre que o bloco é ligado. O texto do `Serial.print` aparece no monitor série do editor.
+3. Verificar (opcional, sem browser): `~/.platformio/penv/bin/python tools/verificar_bloco.py <porta>` (o Python do PlatformIO já traz o pyserial; sem `<porta>`, o script lista as portas). Faz PING ao bloco e corre um programa de teste que só escreve texto; tem de acabar com `RESULTADO: OK`. O programa de teste fica guardado no bloco até o site enviar outro.
+4. Abrir o editor no Chrome ou no Edge (`.../site/programar.html`, no GitHub Pages), escolher ou escrever um programa e carregar em **Enviar para o bloco (USB)**. O browser pergunta qual é a porta.
+5. O programa começa logo a correr e fica guardado: volta a correr sozinho sempre que o bloco é ligado. O texto do `Serial.print` aparece no monitor série do editor.
 
 Ao abrir a porta, o ESP32 pode reiniciar (circuito de reset automático da placa); o site espera por ele.
 
@@ -61,7 +62,7 @@ No ATmega328P os terminais têm o número dos pinos do Arduino Uno, por isso a t
 1. **1.ª gravação (ICSP):** o chip vem sem bootloader e a 1 MHz. Gravar os fusíveis do Uno (low 0xFF, high 0xDE, extended 0xFD) e um **Optiboot 8 ou mais recente**, com um Arduino Uno a correr o ArduinoISP (ou um PICkit 4/5). O Optiboot 4.4 que vem no Uno **não serve**: não tem a função `do_spm`, que o firmware usa para gravar o programa na flash.
    Bits de bloqueio: **0x2F** (o Optiboot fica protegido contra escrita) e não o 0x0F do Uno, que impede o firmware de ler a versão do Optiboot. Se a versão não for ≥ 8 ou não se conseguir ler, o bloco recusa gravar e o site mostra «é preciso o Optiboot 8, com do_spm, e os bits de bloqueio a 0x2F». *(A confirmar na 1.ª gravação.)*
 2. **Firmware:** `pio run -e crietiva_mcu -t upload` (o MCP2221A não tem DTR: carregar no reset do bloco quando o upload começar). O PlatformIO recusa compilar se o firmware passar dos 24 064 B (o início da zona do programa).
-3. O resto é igual ao ESP32: o site deteta a placa pelo PING.
+3. O resto é igual ao ESP32: o site deteta a placa pelo PING, e o `tools/verificar_bloco.py` também serve para testar o bloco.
 
 O mesmo firmware corre num Arduino Uno com o Optiboot 8, o que permite testar antes de haver PCB.
 
@@ -84,9 +85,10 @@ O mesmo firmware corre num Arduino Uno com o Optiboot 8, o que permite testar an
 ## Testes
 
 ```sh
-make -C test/host               # firmware compilado para o PC
-node test/run_tests.js          # 29 programas (site vs firmware) + 7 testes do protocolo
-node test/browser_test.js       # editor no Chromium (Playwright) com uma porta série falsa ligada ao firmware
+make -C test/host                       # firmware compilado para o PC
+node test/run_tests.js                  # 29 programas (site vs firmware) + 7 testes do protocolo
+node test/browser_test.js               # editor no Chromium (Playwright) com uma porta série falsa ligada ao firmware
+python3 test/teste_verificar_bloco.py   # tools/verificar_bloco.py contra o firmware no PC (precisa do pyserial)
 ```
 
 `run_tests.js` corre cada programa no simulador do site e no firmware (com tempo virtual) e compara o texto do monitor série e o erro (mensagem e linha). Os programas estão em `test/programas.js`, incluindo os exemplos do editor.
