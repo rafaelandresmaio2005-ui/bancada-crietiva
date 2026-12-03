@@ -3,169 +3,337 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>criETiva — Puzzle Circuits | Kits de eletrónica em blocos magnéticos</title>
-<meta name="description" content="criETiva: Puzzle Circuits, kits didáticos de eletrónica feitos de blocos magnéticos, do 1.º ciclo ao secundário. Projeto de estudantes do DETI, Universidade de Aveiro.">
+<title>criETiva · Puzzle Circuits</title>
+<meta name="description" content="Puzzle Circuits: kits didáticos de eletrónica em blocos de 40 mm que se ligam por conectores magnéticos, do 1.º ciclo ao secundário. Um projeto da criETiva, empresa de estudantes do DETI, Universidade de Aveiro.">
+<meta name="theme-color" content="#0E3B2E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="criETiva · Puzzle Circuits">
+<meta property="og:description" content="Circuitos a sério, montados como um puzzle: kits de eletrónica em blocos magnéticos para escolas.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_PT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap nav">
-  <a class="brand" href="#top"><i><b></b><b></b><b></b><b></b></i><span>cri<u>E</u><u>T</u>iva</span></a>
-  <nav>
-    <a href="#about" data-i="nav.about">Sobre nós</a>
-    <a href="#kits" data-i="nav.kits">Kits</a>
-    <a href="#blocks" data-i="nav.blocks">Os blocos</a>
-    <a href="#circuits" data-i="nav.circuits">Circuitos</a>
-    <a href="#prog" data-i="nav.prog">Programar</a>
-    <a href="#try" data-i="nav.try">Experimentar</a>
-    <a href="#progress" data-i="nav.progress">Progresso</a>
-    <a href="#team" data-i="nav.team">Equipa</a>
-    <a href="#contact" data-i="nav.contact">Contacto</a>
-    <button class="lang" id="lang" type="button" aria-label="Mudar idioma / Change language">EN</button>
-  </nav>
-</div></header>
+<a class="skip" href="#conteudo" data-i="skip">Saltar para o conteúdo</a>
 
-<main id="top">
-<section class="hero" style="border:0"><div class="wrap grid">
-  <div>
-    <div class="eyebrow" data-i="hero.eyebrow">Projeto de estudantes · Universidade de Aveiro</div>
-    <h1 data-i="hero.title">Aprender eletrónica <em>encaixando</em> peças.</h1>
-    <p class="lead" data-i="hero.lead">Puzzle Circuits é um kit didático de blocos quadrados que se ligam por ímanes para montar circuitos reais: sem soldar, sem fios soltos, sem placa de ensaio e sem lado certo.</p>
-    <div class="cta">
-      <a class="btn primary" href="#kits" data-i="hero.cta1">Ver os kits</a>
-      <a class="btn ghost" href="#about" data-i="hero.cta2">Como funciona</a>
+<header class="top" id="topo">
+  <div class="wrap">
+    <a class="brand" href="#conteudo" aria-label="criETiva, início" data-ia="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2.4" fill="#F2C230"/><rect x="13" y="1" width="10" height="10" rx="2.4" fill="#2F8A62"/><rect x="1" y="13" width="10" height="10" rx="2.4" fill="#0E3B2E"/><rect x="13" y="13" width="10" height="10" rx="2.4" fill="#2F8A62" opacity=".42"/></svg>
+      <span>cri<b>ET</b>iva</span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Secções" data-ia="nav.label">
+      <a href="#como" data-i="nav.como">Como funciona</a>
+      <a href="#kits" data-i="nav.kits">Kits</a>
+      <a href="#blocos" data-i="nav.blocos">Os blocos</a>
+      <a href="#programar" data-i="nav.prog">Programar</a>
+      <a href="#experimentar" data-i="nav.exp">Experimentar</a>
+      <a href="#projeto" data-i="nav.proj">Projeto</a>
+      <a href="#equipa" data-i="nav.equipa">Equipa</a>
+      <a class="btn pcb small" href="#contacto" data-i="nav.contacto">Contacto</a>
+    </nav>
+    <button class="lang" id="lang" type="button" lang="en" aria-label="Change language to English">EN</button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span data-i="nav.menu">Menu</span><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<section class="hero" aria-labelledby="h-hero">
+  <div class="wrap">
+    <div class="hero-txt">
+      <h1 id="h-hero" data-i="hero.h">Circuitos a sério, montados como um puzzle.</h1>
+      <p class="lead" data-i="hero.lead">O Puzzle Circuits é um kit didático de eletrónica: blocos de 40&nbsp;mm, cada um com um componente, que se ligam por conectores magnéticos em qualquer face. Sem soldar, sem fios soltos e sem placa de ensaio.</p>
+      <div class="cta">
+        <a class="btn sun" href="#experimentar" data-i="hero.cta1">Experimentar online</a>
+        <a class="btn line" href="#kits" data-i="hero.cta2">Ver os kits</a>
+      </div>
+      <p class="by" data-i="hero.by">Um projeto da criETiva, empresa de estudantes de Engenharia Eletrotécnica da Universidade de Aveiro.</p>
+    </div>
+    <figure class="hero-art">
+      <img src="img/capa-circuito7.svg" width="1200" height="960" alt="Ilustração de um circuito montado com blocos: bloco bateria, bloco microcontrolador, três resistências e três LEDs acesos (verde, amarelo e vermelho)." data-ia="hero.alt">
+      <figcaption data-i="hero.fig">Circuito 7: o microcontrolador faz piscar três LEDs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="facts" aria-label="Em números" data-ia="facts.label">
+  <div class="wrap">
+    <p class="fact"><strong>40&nbsp;mm</strong><span data-i="facts.1">Cada bloco tem 40&nbsp;×&nbsp;40&nbsp;×&nbsp;20&nbsp;mm e um só componente.</span></p>
+    <p class="fact"><strong data-i="facts.2h">2&nbsp;pinos</strong><span data-i="facts.2">Conectores magnéticos sem género: qualquer face liga a qualquer face.</span></p>
+    <p class="fact"><strong>5&nbsp;V</strong><span data-i="facts.3">Bloco bateria recarregável por USB-C, com a corrente limitada a cerca de 0,5&nbsp;A.</span></p>
+    <p class="fact"><strong data-i="facts.4h">4&nbsp;kits</strong><span data-i="facts.4">Do 1.º&nbsp;ciclo ao secundário, dos 6 aos 18 anos.</span></p>
+  </div>
+</section>
+
+<section class="band" id="como" aria-labelledby="h-como">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-como" data-i="como.h">Encaixar, ver funcionar, perceber porquê.</h2>
+      <p class="intro" data-i="como.p">Os alunos montam circuitos reais encostando blocos uns aos outros. Para o professor, não há fios para preparar nem material extra para comprar.</p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <figure><img src="img/passo-encaixar.svg" width="400" height="300" loading="lazy" alt="Dois blocos, uma resistência e um LED, a aproximar-se; no lado de um deles vê-se o conector com dois pinos dourados." data-ia="como.1a"></figure>
+        <h3 data-i="como.1h">Encaixar</h3>
+        <p data-i="como.1p">Os conectores pogo magnéticos puxam os blocos e fazem a ligação. Não têm género: qualquer face liga a qualquer face, em qualquer das quatro orientações.</p>
+      </article>
+      <article class="step">
+        <figure><img src="img/passo-experimentar.svg" width="400" height="300" loading="lazy" alt="Circuito fechado com o bloco bateria e um LED vermelho aceso." data-ia="como.2a"></figure>
+        <h3 data-i="como.2h">Ver funcionar</h3>
+        <p data-i="como.2p">O bloco bateria alimenta o circuito a 5&nbsp;V. Se houver um curto-circuito, corta a corrente e volta a ligar sozinho.</p>
+      </article>
+      <article class="step">
+        <figure><img src="img/passo-perceber.svg" width="400" height="300" loading="lazy" alt="Bloco LED com o símbolo na face de cima e, ao lado, o código QR que está na base." data-ia="como.3a"></figure>
+        <h3 data-i="como.3h">Perceber</h3>
+        <p data-i="como.3p">Cada bloco tem o símbolo, o valor e a polaridade em relevo na face de cima, e um código QR na base que abre uma página curta sobre o componente, em português e em inglês.</p>
+      </article>
     </div>
   </div>
-  <div class="board" aria-hidden="true">
-    <div class="tile t-bat">BAT</div><div class="tile t-wire">—</div><div class="tile t-sw">SW</div>
-    <div class="tile t-emp"></div><div class="tile t-res">R</div><div class="tile t-led">LED</div><div class="tile t-wire">—</div>
-    <div class="tile t-mcu">MCU</div><div class="tile t-led">LED</div><div class="tile t-wire">—</div><div class="tile t-res">R</div><div class="tile t-led">LED</div>
-  </div>
-</div></section>
+</section>
 
-<section id="about" class="alt"><div class="wrap">
-  <div class="eyebrow">01</div>
-  <h2 data-i="about.h">O que é a criETiva?</h2>
-  <p class="sub" data-i="about.p">A criETiva é uma empresa de estudantes de Engenharia Eletrotécnica da Universidade de Aveiro. Desenvolvemos o Puzzle Circuits, kits de blocos eletrónicos magnéticos para escolas portuguesas, pensados para alunos dos 6 aos 18 anos e para os seus professores.</p>
-  <div class="cards">
-    <div class="card"><div class="num">A</div><h3 data-i="about.c1h">Sem lado certo</h3><p data-i="about.c1p">Os conectores magnéticos não têm género: qualquer face liga a qualquer face, em qualquer das quatro orientações.</p></div>
-    <div class="card"><div class="num">B</div><h3 data-i="about.c2h">Um componente por bloco</h3><p data-i="about.c2p">LED, resistência, interruptor, transístor, microcontrolador: componentes reais, com o símbolo, o valor e a polaridade em relevo na face de cima.</p></div>
-    <div class="card"><div class="num">C</div><h3 data-i="about.c3h">Explicação a um QR de distância</h3><p data-i="about.c3p">Cada bloco tem um código QR na base que abre uma página curta, em português e em inglês, sobre o que o componente faz.</p></div>
-  </div>
-</div></section>
-
-<section id="kits"><div class="wrap">
-  <div class="eyebrow">02</div>
-  <h2 data-i="kits.h">Quatro kits, um por nível de ensino</h2>
-  <p class="sub" data-i="kits.sub">Cada kit acrescenta blocos ao anterior: dos primeiros circuitos até programar um microcontrolador.</p>
-  <div class="kits" style="margin-top:28px">
-    <div class="kit"><div class="k">1</div><div><h3 data-i="kits.k1">1.º ciclo · 6–10 anos</h3><p data-i="kits.k1p">Bateria, fios, interruptor, botão, LED vermelho e verde e besouro. Primeiros circuitos: fechar e abrir o circuito, acender um LED, fazer som.</p></div></div>
-    <div class="kit"><div class="k">2</div><div><h3 data-i="kits.k2">2.º ciclo · 10–12 anos</h3><p data-i="kits.k2p">Resistências (220 Ω, 1 kΩ, 4,7 kΩ, 10 kΩ), potenciómetro e sensor de luz (LDR). Controlar a corrente e o brilho, reagir à luz.</p></div></div>
-    <div class="kit"><div class="k">3</div><div><h3 data-i="kits.k3">3.º ciclo · 12–15 anos</h3><p data-i="kits.k3p">Condensador, díodos, díodo zener, transístor NPN e o bloco microcontrolador, programado por blocos no browser.</p></div></div>
-    <div class="kit"><div class="k">4</div><div><h3 data-i="kits.k4">Secundário · 15–18 anos</h3><p data-i="kits.k4p">Blocos sensores e programação do microcontrolador em texto (linguagem C).</p></div></div>
-  </div>
-</div></section>
-
-<section id="blocks" class="alt"><div class="wrap">
-  <div class="eyebrow">03</div>
-  <h2 data-i="blocks.h">Os blocos</h2>
-  <p class="sub" data-i="blocks.sub">Todos partilham a mesma quadrícula, para encaixarem entre si.</p>
-  <table class="specs">
-    <tr><th data-i="spec.size">Dimensões</th><td data-i="spec.sizev">40 × 40 × 20 mm; o bloco bateria ocupa 2 × 1 quadrículas e o bloco microcontrolador 2 × 2</td></tr>
-    <tr><th data-i="spec.conn">Ligação</th><td data-i="spec.connv">Conectores pogo magnéticos de 2 pinos, sem género, um por terminal</td></tr>
-    <tr><th data-i="spec.case">Caixa</th><td data-i="spec.casev">PLA impresso em 3D, fechada com parafusos (só abre com chave sextavada)</td></tr>
-    <tr><th data-i="spec.bat">Bateria</th><td data-i="spec.batv">Li-Po recarregável por USB-C, saída de 5 V com limitação de corrente a cerca de 0,5 A e rearranque automático</td></tr>
-    <tr><th data-i="spec.mcu">Microcontrolador</th><td data-i="spec.mcuv">ATmega328P (o do Arduino Uno R3), 16 MHz, 5 V, com pinos protegidos por resistência em série</td></tr>
-    <tr><th data-i="spec.prog">Programação</th><td data-i="spec.progv">No browser (Chrome ou Edge) por cabo USB, sem instalar nada e sem enviar dados para servidores</td></tr>
-  </table>
-</div></section>
-
-<section id="circuits"><div class="wrap">
-  <div class="eyebrow">04</div>
-  <h2 data-i="circ.h">Aprender a montar circuitos</h2>
-  <p class="sub" data-i="circ.sub">Basta encaixar os blocos. Alguns dos circuitos que o kit permite montar, modelados em 3D.</p>
-  <div class="gallery">
-    <figure><img loading="lazy" src="img/circuito01_interruptor_led.png" alt="Circuito com interruptor e LED montado com blocos"><figcaption data-i="circ.c1">Interruptor e LED</figcaption></figure>
-    <figure><img loading="lazy" src="img/circuito05_ldr.png" alt="Circuito com sensor de luz montado com blocos"><figcaption data-i="circ.c2">Sensor de luz (LDR)</figcaption></figure>
-    <figure><img loading="lazy" src="img/circuito07_mcu_tres_leds.png" alt="Microcontrolador a controlar três LED"><figcaption data-i="circ.c3">Microcontrolador com três LED</figcaption></figure>
-    <figure><img loading="lazy" src="img/circuito15_semaforo.png" alt="Circuito de semáforo"><figcaption data-i="circ.c4">Semáforo</figcaption></figure>
-  </div>
-</div></section>
-
-<section id="prog" class="alt"><div class="wrap two" style="align-items:center">
-  <div class="codebox" aria-hidden="true"><div class="cb"><span>quando</span> o bloco liga</div><div class="cb"><span>repetir</span> para sempre</div><div class="cb r in">pôr D7 a ligado</div><div class="cb y in">esperar 1000 milissegundos</div><div class="cb r in">pôr D7 a desligado</div><div class="cb y in">esperar 1000 milissegundos</div><pre class="mono">void loop() {
-  digitalWrite(7, HIGH);
-  delay(1000);
-  digitalWrite(7, LOW);
-  delay(1000);
+<section class="band tint" id="kits" aria-labelledby="h-kits">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-kits" data-i="kits.h">Quatro kits, do 1.º&nbsp;ciclo ao secundário</h2>
+      <p class="intro" data-i="kits.p">Cada kit acrescenta blocos ao anterior, dos primeiros circuitos até programar um microcontrolador. A composição de cada kit ainda está a ser confirmada com a análise curricular.</p>
+    </div>
+    <div class="kits">
+      <article class="kit">
+        <div class="tiles"><img src="img/kit1.svg" width="453" height="157" loading="lazy" alt="Blocos do Kit 1: bateria, LED vermelho e verde, interruptor, botão, besouro e cinco blocos de fio." data-ia="kits.1a"></div>
+        <p class="kn">Kit&nbsp;1</p>
+        <h3 data-i="kits.1h">1.º&nbsp;ciclo</h3>
+        <p class="age" data-i="kits.1g">6 a 10 anos</p>
+        <p data-i="kits.1p">Bateria, fios (reto, em L, em T, em cruz e cruzamento), interruptor, botão, LED vermelho e verde e besouro.</p>
+        <p class="learn" data-i="kits.1l">Abrir e fechar um circuito, acender um LED, fazer som.</p>
+      </article>
+      <article class="kit">
+        <div class="tiles"><img src="img/kit2.svg" width="453" height="82" loading="lazy" alt="Blocos do Kit 2: resistências de 220 Ω, 1 kΩ, 4,7 kΩ e 10 kΩ, potenciómetro e LDR." data-ia="kits.2a"></div>
+        <p class="kn">Kit&nbsp;2</p>
+        <h3 data-i="kits.2h">2.º&nbsp;ciclo</h3>
+        <p class="age" data-i="kits.2g">10 a 12 anos</p>
+        <p data-i="kits.2p">Resistências de 220&nbsp;Ω, 1&nbsp;kΩ, 4,7&nbsp;kΩ e 10&nbsp;kΩ, potenciómetro de 10&nbsp;kΩ e sensor de luz (LDR).</p>
+        <p class="learn" data-i="kits.2l">Controlar a corrente e o brilho, reagir à luz.</p>
+      </article>
+      <article class="kit">
+        <div class="tiles"><img src="img/kit3.svg" width="453" height="157" loading="lazy" alt="Blocos do Kit 3: bloco microcontrolador, condensador, díodos, díodo zener e transístor NPN." data-ia="kits.3a"></div>
+        <p class="kn">Kit&nbsp;3</p>
+        <h3 data-i="kits.3h">3.º&nbsp;ciclo</h3>
+        <p class="age" data-i="kits.3g">12 a 15 anos</p>
+        <p data-i="kits.3p">Condensador de 470&nbsp;µF, díodos 1N4007 e 1N4148, díodo zener de 3,3&nbsp;V, transístor NPN BC547 e o bloco microcontrolador.</p>
+        <p class="learn" data-i="kits.3l">Guardar energia, usar o transístor como interruptor e programar por blocos.</p>
+      </article>
+      <article class="kit">
+        <div class="tiles code" aria-hidden="true"><pre><span class="c" data-i="kits.4c">// Luz noturna: LDR em A0, LED em D7</span>
+void loop() {
+  int luz = analogRead(A0);
+  if (luz &lt; 512) {
+    digitalWrite(7, HIGH);
+  } else {
+    digitalWrite(7, LOW);
+  }
+  delay(100);
 }</pre></div>
-  <div>
-    <div class="eyebrow">05</div>
-    <h2 data-i="prog.h">Aprender a programar</h2>
-    <p class="sub" data-i="prog.p">No Kit 3 programa-se por blocos: arrasta, encaixa e vê o circuito a funcionar. Por trás, o editor mostra o código C que os blocos geram. No Kit 4 escreve-se o código diretamente em C. Tudo corre no browser: o programa já pode ser testado na placa de teste e na Bancada, e o envio para o bloco microcontrolador por USB chega com o firmware.</p>
-    <div class="cta"><a class="btn primary" href="programar.html" data-i="prog.cta">Abrir o editor</a></div>
+        <p class="kn">Kit&nbsp;4</p>
+        <h3 data-i="kits.4h">Secundário</h3>
+        <p class="age" data-i="kits.4g">15 a 18 anos</p>
+        <p data-i="kits.4p">Blocos sensores (a lista está em definição) e programação do microcontrolador em C.</p>
+        <p class="learn" data-i="kits.4l">Ler sensores e escrever programas em texto.</p>
+      </article>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="try"><div class="wrap">
-  <div class="eyebrow">06</div>
-  <h2 data-i="try.h">Experimentar online</h2>
-  <p class="sub" data-i="try.sub">Antes de ter o kit na mão, dá para montar os circuitos e testar os programas no browser de um computador, sem instalar nada.</p>
-  <div class="tools">
-    <a class="tool" href="../index.html" target="bancada-criETiva">
-      <div class="tool-ico t-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <h3 data-i="try.b.h">Bancada criETiva</h3>
-      <p data-i="try.b.p">Simulador de circuitos com os blocos do kit: arrasta, encaixa e vê as tensões, as correntes e os LED a acender. Inclui o bloco bateria com limitação de corrente e o bloco microcontrolador.</p>
-      <span class="go" data-i="try.b.go">Abrir a Bancada →</span>
-    </a>
-    <a class="tool" href="programar.html">
-      <div class="tool-ico t-p" aria-hidden="true"><b></b><b></b><b></b></div>
-      <h3 data-i="try.p.h">Programar o bloco MCU</h3>
-      <p data-i="try.p.p">Editor por blocos (Kit 3) e em C (Kit 4), com placa de teste e monitor série. O programa corre também no microcontrolador da Bancada, ligado ao circuito que montaste.</p>
-      <span class="go" data-i="try.p.go">Abrir o editor →</span>
-    </a>
+<section class="band" id="blocos" aria-labelledby="h-blocos">
+  <div class="wrap">
+    <div class="anat">
+      <figure class="anat-art"><img src="img/anatomia-bloco.svg" width="562" height="500" loading="lazy" alt="Bloco LED em perspetiva, com as cotas de 40 × 40 × 20 mm e três marcas numeradas: face de cima, conector lateral e base." data-ia="blocos.alt"></figure>
+      <div>
+        <h2 id="h-blocos" data-i="blocos.h">Um componente por bloco, a mesma quadrícula para todos</h2>
+        <ol class="callouts">
+          <li data-i="blocos.1">Símbolo, valor e polaridade em relevo na face de cima.</li>
+          <li data-i="blocos.2">Um conector pogo magnético de 2&nbsp;pinos por terminal, sem género.</li>
+          <li data-i="blocos.3">Na base, o código QR com a página do componente. A caixa, em PLA impresso em 3D, fecha com dois parafusos M3 e só abre com chave sextavada.</li>
+        </ol>
+      </div>
+    </div>
+    <h3 class="specs-h" data-i="spec.h">Especificações</h3>
+    <dl class="specs">
+      <dt data-i="spec.dim">Dimensões</dt>
+      <dd data-i="spec.dimv">40&nbsp;×&nbsp;40&nbsp;×&nbsp;20&nbsp;mm. O bloco bateria ocupa 2&nbsp;×&nbsp;1 quadrículas (80&nbsp;×&nbsp;40&nbsp;mm) e o bloco microcontrolador 2&nbsp;×&nbsp;2 (80&nbsp;×&nbsp;80&nbsp;mm).</dd>
+      <dt data-i="spec.con">Ligação</dt>
+      <dd data-i="spec.conv">Conectores pogo magnéticos de 2&nbsp;pinos com passo de 2,54&nbsp;mm, um por terminal; os dois pinos de cada conector estão ligados entre si.</dd>
+      <dt data-i="spec.ten">Tensão</dt>
+      <dd data-i="spec.tenv">No máximo 5,5&nbsp;V entre terminais, em todo o kit.</dd>
+      <dt data-i="spec.bat">Bloco bateria</dt>
+      <dd data-i="spec.batv">Célula Li-Po de 950&nbsp;mAh, carregada por USB-C. Saída de 5&nbsp;V com limitação de corrente a 0,494&nbsp;A e rearranque automático ao fim de 0,39&nbsp;s.</dd>
+      <dt data-i="spec.mcu">Bloco microcontrolador</dt>
+      <dd data-i="spec.mcuv">ATmega328P (o do Arduino Uno R3), a 16&nbsp;MHz e 5&nbsp;V. Seis pinos para o circuito (D2, D7, D8, D9, D10 e A0), cada um com 220&nbsp;Ω em série.</dd>
+      <dt data-i="spec.prog">Programação</dt>
+      <dd data-i="spec.progv">No browser (Chrome ou Edge), por USB, sem instalar nada e sem enviar dados para servidores.</dd>
+    </dl>
+    <p class="note" data-i="spec.note">Valores de projeto da especificação do kit, ainda por confirmar em ensaio.</p>
   </div>
-  <p class="note" data-i="try.note">Os simuladores usam os valores de projeto do kit (por exemplo, 220 Ω em série nos pinos do microcontrolador e limite de 0,494 A na bateria), que ainda vão ser confirmados nos ensaios. O envio do programa para o bloco real por USB fica disponível quando o firmware estiver pronto.</p>
-</div></section>
+</section>
 
-<section id="progress" class="alt"><div class="wrap">
-  <div class="eyebrow">07</div>
-  <h2 data-i="progress.h">Em que ponto estamos</h2>
-  <p class="sub" data-i="progress.sub">O projeto decorre ao longo do ano letivo 2026/27. Esta página é atualizada a cada etapa.</p>
-  <ol class="timeline">
-    <li class="done"><span class="d">18-09-2026</span><div><h3 data-i="tl.1h">Arranque</h3><p data-i="tl.1p">Criação da empresa e escolha do produto: kits didáticos de eletrónica.</p></div></li>
-    <li class="done"><span class="d">13–16-10-2026</span><div><h3 data-i="tl.2h">Proposta</h3><p data-i="tl.2p">Estudo da concorrência, portefólio de produtos, planeamento e riscos.</p></div></li>
-    <li class="done"><span class="d">10–13-11-2026</span><div><h3 data-i="tl.3h">Especificações</h3><p data-i="tl.3p">Requisitos, arquitetura dos blocos, bloco bateria, bloco microcontrolador, plano de ensaios e lista de material.</p></div></li>
-    <li class="now"><span class="d">12-2026</span><div><h3 data-i="tl.4h">Projeto e primeiros protótipos</h3><p data-i="tl.4p">Placas de circuito impresso dos blocos bateria e microcontrolador, teste dos conectores magnéticos, caixas impressas em 3D, simulador de circuitos e editor de programas online.</p></div></li>
-    <li><span class="d" data-i="tl.5d">2.º semestre</span><div><h3 data-i="tl.5h">Firmware, editor e ensaios</h3><p data-i="tl.5p">Firmware do microcontrolador, envio dos programas do editor para o bloco real, ensaios dos blocos e testes com turmas em escolas.</p></div></li>
-  </ol>
-</div></section>
+<section class="band pcb" id="programar" aria-labelledby="h-prog">
+  <div class="wrap prog">
+    <div>
+      <h2 id="h-prog" data-i="prog.h">Programar por blocos ou em C</h2>
+      <p class="intro" data-i="prog.p">No Kit&nbsp;3 programa-se por blocos: arrastar, encaixar e ver o circuito a funcionar, com o código C que os blocos geram ao lado. No Kit&nbsp;4 escreve-se o programa diretamente em C. O editor corre no browser, testa o programa numa placa de teste e envia-o para o bloco microcontrolador por USB.</p>
+      <ol class="chain">
+        <li><strong data-i="prog.c1">Blocos ou C</strong><span data-i="prog.c1p">o mesmo programa</span></li>
+        <li><strong>Bytecode</strong><span data-i="prog.c2p">compilado no browser</span></li>
+        <li><strong>USB</strong><span data-i="prog.c3p">Web Serial, 57&nbsp;600&nbsp;baud</span></li>
+        <li><strong data-i="prog.c4">Bloco MCU</strong><span data-i="prog.c4p">máquina virtual no ATmega328P</span></li>
+      </ol>
+      <p class="status" data-i="prog.status">O firmware do bloco já está escrito e compila para o ATmega328P. O passo seguinte é testá-lo no bloco real.</p>
+      <div class="cta"><a class="btn sun" href="programar.html" data-i="prog.cta">Abrir o editor</a></div>
+    </div>
+    <figure class="ed-art" aria-label="O programa «Pisca um LED» em blocos e em C, como aparece no editor." data-ia="prog.alt">
+      <div class="ed-bar"><span class="tab on">Blocos <small>Kit&nbsp;3</small></span><span class="tab">Código C <small>Kit&nbsp;4</small></span></div>
+      <div class="ed-cols">
+        <div class="bks" aria-hidden="true">
+          <div class="bk ev"><p>quando o bloco liga</p><div class="slot"></div><p>repetir para sempre</p>
+            <div class="slot">
+              <div class="bk pin">pôr <i>D7</i> a <i>ligado</i></div>
+              <div class="bk time">esperar <i>500</i> milissegundos</div>
+              <div class="bk pin">pôr <i>D7</i> a <i>desligado</i></div>
+              <div class="bk time">esperar <i>500</i> milissegundos</div>
+            </div>
+          </div>
+        </div>
+        <pre class="cc" aria-hidden="true"><span class="c">// Pisca um LED ligado ao D7</span>
+void setup() {
+  pinMode(7, OUTPUT);
+}
 
-<section id="team"><div class="wrap">
-  <div class="eyebrow">08</div>
-  <h2 data-i="team.h">A equipa</h2>
-  <p class="sub" data-i="team.p">A criETiva é a empresa da turma TP2 da unidade curricular Projeto em Engenharia Eletrotécnica (DETI, Universidade de Aveiro), orientada pelo Prof. Paulo P. Monteiro.</p>
-  <div class="team">
-    <div class="card"><h3 data-i="team.g0">Direção técnica</h3><p>Rafael Maio <span class="role">CTO</span></p><p class="small" data-i="team.g0p">Integração, sistema de ligação, simulador</p></div>
-    <div class="card"><h3 data-i="team.g3">Marketing e comunicação</h3><p>Maria João Costa <span class="role">MCM</span></p><p class="small" data-i="team.g3p">Imagem dos blocos e site</p></div>
-    <div class="card"><h3 data-i="team.g1">Equipa 1</h3><p>Pedro Camilo <span class="role" data-i="team.coord">coord.</span><br>Valter Rocha<br>Daniel Silva</p><p class="small" data-i="team.g1p">Blocos passivos, bloco bateria, caixas e materiais didáticos</p></div>
-    <div class="card"><h3 data-i="team.g2">Equipa 2</h3><p>Martim Neves <span class="role" data-i="team.coord2">coord.</span><br>Wesley Souza<br>Sérgio Inácio<br>Filipe Vieira</p><p class="small" data-i="team.g2p">Blocos ativos, bloco microcontrolador, firmware e editor de blocos</p></div>
+void loop() {
+  digitalWrite(7, HIGH);
+  delay(500);
+  digitalWrite(7, LOW);
+  delay(500);
+}</pre>
+      </div>
+    </figure>
   </div>
-</div></section>
+</section>
 
-<section id="contact" class="alt"><div class="wrap two">
-  <div>
-    <div class="eyebrow">09</div>
-    <h2 data-i="contact.h">Contacto</h2>
-    <p class="sub" data-i="contact.p">É professor ou representa uma escola e gostava de testar os kits com uma turma? Fale connosco.</p>
+<section class="band" id="experimentar" aria-labelledby="h-exp">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-exp" data-i="exp.h">Experimentar antes de ter o kit</h2>
+      <p class="intro" data-i="exp.p">A Bancada e o editor correm no browser de um computador, sem instalar nada. Servem para preparar uma aula, testar uma ideia ou continuar em casa.</p>
+    </div>
+    <div class="tools">
+      <a class="tool" href="../index.html?ex=k7" target="bancada-criETiva">
+        <div class="shot"><img src="img/bancada.webp" width="1600" height="1000" loading="lazy" alt="A Bancada criETiva com o Circuito 7 a funcionar: bloco bateria, microcontrolador e três LEDs, com as tensões nos fios." data-ia="exp.1a"></div>
+        <div class="txt">
+          <h3 data-i="exp.1h">Bancada criETiva</h3>
+          <p data-i="exp.1p">Simulador de circuitos com os blocos do kit. Mostra tensões e correntes, acende os LEDs e tem o bloco bateria com limitação de corrente e o bloco microcontrolador.</p>
+          <span class="go" data-i="exp.1go">Abrir a Bancada</span>
+        </div>
+      </a>
+      <a class="tool" href="programar.html">
+        <div class="shot"><img src="img/editor.webp" width="1600" height="1000" loading="lazy" alt="O editor do bloco MCU com um programa em blocos, a placa de teste e o monitor série." data-ia="exp.2a"></div>
+        <div class="txt">
+          <h3 data-i="exp.2h">Editor do bloco MCU</h3>
+          <p data-i="exp.2p">Programação por blocos (Kit&nbsp;3) e em C (Kit&nbsp;4), com placa de teste e monitor série. O programa também corre no microcontrolador da Bancada.</p>
+          <span class="go" data-i="exp.2go">Abrir o editor</span>
+        </div>
+      </a>
+    </div>
+    <p class="note" data-i="exp.note">Os simuladores usam os valores de projeto do kit, ainda por confirmar em ensaio. O envio de programas por USB precisa do Chrome ou do Edge.</p>
   </div>
-  <div class="card"><h3>Email</h3><p><a href="mailto:maiorafael@ua.pt">maiorafael@ua.pt</a></p></div>
-</div></section>
+</section>
+
+<section class="band tint" id="circuitos" aria-labelledby="h-circ">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-circ" data-i="circ.h">Circuitos para montar</h2>
+      <p class="intro" data-i="circ.p">Alguns dos circuitos de exemplo da Bancada, desenhados com os blocos do kit. Cada um abre na Bancada, pronto a simular.</p>
+    </div>
+    <div class="gal">
+      <a class="circ" href="../index.html?ex=k1" target="bancada-criETiva"><img src="img/circuito01.svg" width="520" height="390" loading="lazy" alt="" ><span class="cap"><span><small data-i="circ.n1">Circuito 1</small><strong data-i="circ.1">Interruptor e LED</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+      <a class="circ" href="../index.html?ex=k2" target="bancada-criETiva"><img src="img/circuito02.svg" width="520" height="390" loading="lazy" alt=""><span class="cap"><span><small data-i="circ.n2">Circuito 2</small><strong data-i="circ.2">Potenciómetro regula o brilho</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+      <a class="circ" href="../index.html?ex=k5" target="bancada-criETiva"><img src="img/circuito05.svg" width="520" height="390" loading="lazy" alt=""><span class="cap"><span><small data-i="circ.n5">Circuito 5</small><strong data-i="circ.5">Luz de presença com LDR</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+      <a class="circ" href="../index.html?ex=k6" target="bancada-criETiva"><img src="img/circuito06.svg" width="520" height="390" loading="lazy" alt=""><span class="cap"><span><small data-i="circ.n6">Circuito 6</small><strong data-i="circ.6">LED temporizado</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+      <a class="circ" href="../index.html?ex=k12" target="bancada-criETiva"><img src="img/circuito09.svg" width="520" height="390" loading="lazy" alt=""><span class="cap"><span><small data-i="circ.n9">Circuito 9</small><strong data-i="circ.9">Alarme de gaveta</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+      <a class="circ" href="../index.html?ex=k15" target="bancada-criETiva"><img src="img/circuito11.svg" width="520" height="390" loading="lazy" alt=""><span class="cap"><span><small data-i="circ.n11">Circuito 11</small><strong data-i="circ.11">Semáforo com botão de peão</strong></span><span class="go" data-i="circ.go">Abrir na Bancada</span></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="projeto" aria-labelledby="h-proj">
+  <div class="wrap proj">
+    <div>
+      <h2 id="h-proj" data-i="proj.h">Em que ponto estamos</h2>
+      <p class="intro" data-i="proj.p">O Puzzle Circuits é desenvolvido ao longo do ano letivo 2026/27, na unidade curricular Projeto em Engenharia Eletrotécnica. Esta página acompanha cada etapa.</p>
+    </div>
+    <ol class="tl">
+      <li class="done"><time datetime="2026-09-18" data-i="tl.1d">18-09-2026</time><div><h3 data-i="tl.1h">Arranque</h3><p data-i="tl.1p">Criação da empresa e escolha do produto: kits didáticos de eletrónica.</p></div></li>
+      <li class="done"><time datetime="2026-10-13" data-i="tl.2d">13–16-10-2026</time><div><h3 data-i="tl.2h">Proposta</h3><p data-i="tl.2p">Estudo da concorrência, portefólio de produtos, planeamento e riscos.</p></div></li>
+      <li class="done"><time datetime="2026-11-10" data-i="tl.3d">10–13-11-2026</time><div><h3 data-i="tl.3h">Especificações</h3><p data-i="tl.3p">Requisitos, arquitetura dos blocos, blocos bateria e microcontrolador, plano de ensaios e lista de material.</p></div></li>
+      <li class="now"><time datetime="2026-12" data-i="tl.4d">12-2026</time><div><h3 data-i="tl.4h">Projeto e primeiros protótipos</h3><p data-i="tl.4p">Placas de circuito impresso dos blocos bateria e microcontrolador, teste dos conectores magnéticos, caixas impressas em 3D, simulador, editor de programas e firmware do bloco microcontrolador.</p></div></li>
+      <li><time data-i="tl.5d">2.º&nbsp;semestre</time><div><h3 data-i="tl.5h">Ensaios e escolas</h3><p data-i="tl.5p">Ensaios dos blocos, programas enviados do editor para o bloco real e testes com turmas em escolas.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band tint" id="equipa" aria-labelledby="h-equipa">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-equipa" data-i="team.h">Equipa</h2>
+      <p class="intro" data-i="team.p">A criETiva é a empresa da turma TP2 da unidade curricular Projeto em Engenharia Eletrotécnica (DETI, Universidade de Aveiro), orientada pelo Prof.&nbsp;Paulo P. Monteiro.</p>
+    </div>
+    <div class="team">
+      <section><h3 data-i="team.g0">Direção técnica</h3><ul><li>Rafael Maio <span class="role">CTO</span></li></ul><p class="what" data-i="team.g0p">Integração, sistema de ligação entre blocos e simulador.</p></section>
+      <section><h3 data-i="team.g3">Marketing e comunicação</h3><ul><li>Maria João Costa <span class="role">MCM</span></li></ul><p class="what" data-i="team.g3p">Imagem dos blocos e site.</p></section>
+      <section><h3 data-i="team.g1">Equipa 1</h3><ul><li>Pedro Camilo <span class="role" data-i="team.coord">coordenador</span></li><li>Valter Rocha</li><li>Daniel Silva</li></ul><p class="what" data-i="team.g1p">Blocos passivos, bloco bateria, caixas e materiais didáticos.</p></section>
+      <section><h3 data-i="team.g2">Equipa 2</h3><ul><li>Martim Neves <span class="role" data-i="team.coord2">coordenador</span></li><li>Wesley Souza</li><li>Sérgio Inácio</li><li>Filipe Vieira</li></ul><p class="what" data-i="team.g2p">Blocos ativos, bloco microcontrolador, firmware e editor de blocos.</p></section>
+    </div>
+  </div>
+</section>
+
+<section class="band pcb cta-band" id="contacto" aria-labelledby="h-contacto">
+  <div class="wrap">
+    <div>
+      <h2 id="h-contacto" data-i="contact.h">Quer experimentar o Puzzle Circuits com uma turma?</h2>
+      <p class="intro" data-i="contact.p">É professor ou representa uma escola e gostava de testar os kits com os seus alunos? Fale connosco.</p>
+    </div>
+    <div class="cta">
+      <a class="btn sun" href="mailto:maiorafael@ua.pt">maiorafael@ua.pt</a>
+      <a class="btn line" href="#experimentar" data-i="hero.cta1">Experimentar online</a>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer><div class="wrap row">
-  <div><strong>criETiva</strong> · Puzzle Circuits</div>
-  <div data-i="foot">Projeto académico · DETI, Universidade de Aveiro, 2026/27.</div>
-</div></footer>
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="brand-f"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2.4" fill="#F2C230"/><rect x="13" y="1" width="10" height="10" rx="2.4" fill="#fff"/><rect x="1" y="13" width="10" height="10" rx="2.4" fill="#2F8A62"/><rect x="13" y="13" width="10" height="10" rx="2.4" fill="#fff" opacity=".42"/></svg><span>cri<b>ET</b>iva</span></p>
+      <p data-i="foot.p">Puzzle Circuits é um projeto académico da unidade curricular Projeto em Engenharia Eletrotécnica, DETI, Universidade de Aveiro, 2026/27.</p>
+    </div>
+    <nav aria-label="Ferramentas" data-ia="foot.tools">
+      <h2 data-i="foot.t">Experimentar</h2>
+      <a href="../index.html" target="bancada-criETiva">Bancada criETiva</a>
+      <a href="programar.html" data-i="foot.ed">Editor do bloco MCU</a>
+      <a href="https://github.com/rafaelandresmaio2005-ui/bancada-crietiva" data-i="foot.gh">Código no GitHub</a>
+    </nav>
+    <div>
+      <h2 data-i="foot.c">Contacto</h2>
+      <a href="mailto:maiorafael@ua.pt">maiorafael@ua.pt</a>
+      <p data-i="foot.ua">DETI · Universidade de Aveiro</p>
+    </div>
+  </div>
+</footer>
 <script src="script.js"></script>
 </body>
 </html>

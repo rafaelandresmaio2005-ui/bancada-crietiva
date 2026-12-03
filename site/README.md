@@ -1,4 +1,4 @@
-# Site criETiva (rascunho v3, 2026-12-03)
+# Site criETiva (v4, 2026-12-03)
 
 Site estático da criETiva, com o ambiente de simulação: a **Bancada** (simulador de circuitos) e o **editor do bloco MCU** (blocos e C). Tudo corre no browser, sem servidor.
 
@@ -9,6 +9,18 @@ Site estático da criETiva, com o ambiente de simulação: a **Bancada** (simula
 | Bancada | `index.html` (raiz do repositório) | Simulador de circuitos com os blocos do kit |
 
 Com o GitHub Pages ativo: `https://rafaelandresmaio2005-ui.github.io/bancada-crietiva/site/` (site), `.../site/programar.html` (editor) e `.../` (Bancada).
+
+## Site de apresentação
+
+- **Secções:** topo, números, como funciona, kits, os blocos (com as especificações), programar, experimentar (Bancada e editor), circuitos, em que ponto estamos, equipa e contacto.
+- **Estilo:** fundo branco com faixas verde-PCB (`#0E3B2E`), amarelo (`#F2C230`) só nos botões principais, verde-folha (`#2F8A62`) nos pormenores. O plano de design está no início do `style.css`. Pontos de quebra a 1080 px (o menu recolhe), 900 px e 600 px.
+- **Tipos de letra:** Space Grotesk 700 (títulos) e Inter (texto), sem depender do Google Fonts. Estão embutidos em base64 no `style.css` (e o Space Grotesk no `mcu/editor.css`), porque o Chrome não carrega ficheiros de tipos de letra numa página aberta com duplo clique; assim o CSS também se cola no WordPress sem enviar ficheiros. Os originais estão em `fonts/`, com a licença SIL Open Font License (`fonts/OFL-*.txt`); depois de os trocar, correr `python3 site/tools/embutir-fontes.py`. O subconjunto latino do Inter não tem o Ω, que vem de `fonts/inter-omega.woff2`.
+- **Línguas:** o português está no HTML; o inglês está no dicionário do `script.js`. `data-i` troca o conteúdo de um elemento e `data-ia` troca o `alt` ou o `aria-label`. Cada chave nova no HTML tem de ter a tradução no dicionário.
+- **Ilustrações:** os desenhos isométricos dos circuitos e as peças de cada kit (`img/*.svg`) são gerados a partir dos exemplos da própria Bancada, por isso batem sempre com o simulador. Para os refazer depois de mudar a Bancada: `node site/tools/gerar-ilustracoes.js` (todos) ou `node site/tools/gerar-ilustracoes.js kit3 circuito05` (só alguns); precisa do Playwright. As cenas estão em `tools/gerar-ilustracoes.js` e o desenho em `tools/iso.js`.
+- **Capturas:** `img/bancada.webp` (Bancada com o Circuito 7) e `img/editor.webp` (editor com o semáforo) foram tiradas a 1280 × 800 com o dobro da resolução e reduzidas para 1600 × 1000.
+- **Imagem de partilha:** `img/og.jpg` (1200 × 630), gerada por `node site/tools/gerar-og.js` a partir de `tools/og.html`, com um servidor local na raiz (`python3 -m http.server 8765`). As redes sociais precisam do endereço completo: quando o site tiver o endereço final, trocar `img/og.jpg` na `og:image` pelo URL completo.
+- **Ligações para a Bancada:** `index.html?ex=k7` abre a Bancada com esse exemplo (os nomes são as chaves de `EX` no `index.html` da raiz). Desfazer volta ao circuito que estava guardado.
+- As imagens `img/circuito01_interruptor_led.png`, `circuito05_ldr.png`, `circuito07_mcu_tres_leds.png` e `circuito15_semaforo.png` (renders 3D) deixaram de ser usadas: mostravam o bloco bateria 1×1 a 3,7 V e o microcontrolador 1×1, e o semáforo sem bateria.
 
 ## Como funciona o editor
 
@@ -34,6 +46,6 @@ Por resolver na Bancada: a lâmpada e o motor não estão em nenhum kit.
 
 ## Passagem para o WordPress (crietiva.web.ua.pt)
 
-Página de apresentação: uma página com o bloco «HTML personalizado» a conter o `<main>` do `index.html`, o CSS em Aparência → Personalizar → CSS adicional e as imagens na Biblioteca multimédia (atualizar os `src`). O botão PT/EN depende do `script.js`; no WordPress é mais limpo fazer duas páginas (PT e EN).
+Página de apresentação: uma página com o bloco «HTML personalizado» a conter o `<main>` do `index.html`, o CSS em Aparência → Personalizar → CSS adicional e as imagens na Biblioteca multimédia (atualizar os `src`). Os tipos de letra já vêm dentro do CSS. O WordPress não aceita ficheiros SVG na Biblioteca multimédia sem configuração extra, e o botão PT/EN depende do `script.js`; por isso, no WordPress é mais limpo fazer duas páginas (PT e EN) e ir buscar as ilustrações a um endereço onde a pasta `site/` esteja publicada inteira (por exemplo, o GitHub Pages).
 
 A Bancada e o editor são aplicações com vários ficheiros: o mais simples é deixá-las no GitHub Pages e pôr no WordPress ligações (ou um `<iframe>`) para elas.

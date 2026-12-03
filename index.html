@@ -1157,6 +1157,8 @@ try{
   if(s){ const d=JSON.parse(s); if(d&&Array.isArray(d.blocks)&&d.blocks.length){ d.blocks=migrate(d.blocks.filter(b=>TYPES[b.type])); d.blocks.forEach(b=>{ if(b.type==='battery') b.props=Object.assign(b.props||{},{v:5.038,lim:1}); }); state=d; loaded=true; } }
 }catch(e){}
 if(!loaded){ loadExample('led'); undoS=[]; }
+/* ?ex=<exemplo> (ligações «Abrir na Bancada» do site): abre esse exemplo; Desfazer volta ao circuito que estava guardado */
+{ const ex=new URLSearchParams(location.search).get('ex'); if(ex&&Object.prototype.hasOwnProperty.call(EX,ex)){ loadExample(ex); if(!loaded) undoS=[]; } }
 if(new URLSearchParams(location.search).get('prog')==='editor'){
   /* Vindo do editor («Correr na Bancada»): um circuito próprio com o MCU 2×2 e a bateria fica e passa a correr o programa
      do editor. Sem MCU 2×2 ou sem bateria, ou com um dos exemplos tal como foi carregado, abre a placa de teste
