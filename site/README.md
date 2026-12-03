@@ -21,12 +21,14 @@ Com o GitHub Pages ativo: `https://rafaelandresmaio2005-ui.github.io/bancada-cri
 ## Bancada: alterações para ficar coerente com o D2.a v1.0
 
 - Quadrícula de 40 × 40 mm (régua em mm), bateria 80 × 40 mm.
-- Bateria por omissão = bloco bateria criETiva: 5,04 V, limitação a 0,494 A e rearranque ao fim de 0,39 s (valores de projeto, por confirmar em ensaio). As baterias dos exemplos passaram todas a este bloco.
-- Pinos do MCU com 245 Ω (220 Ω no bloco + ≈ 25 Ω do pino); saídas só a 5 V (saiu a opção de 3,3 V).
-- MCU 2×2 com a opção «Programa do editor».
-- LDR PDV-P8103 (16–33 kΩ a 10 lx; o modelo usa 23 kΩ). O expoente 0,7 e os limites de 100 Ω e 1 MΩ vêm do modelo anterior e ainda não foram confirmados na folha de dados.
+- Bateria = bloco bateria criETiva, sempre com limitador: 5,04 V, limitação a 0,494 A e rearranque ao fim de 0,39 s (valores de projeto, por confirmar em ensaio).
+- Pinos do MCU com 220 Ω em série (curto a 5 V = 22,7 mA).
+- MCU 2×2 sem alimentação própria: liga-se ao bloco bateria pelos terminais 5V (+) e GND (−). Sem bateria fica desligado (pinos em alta impedância) e, quando a alimentação volta, o programa recomeça do início. Só arranca acima de 2,7 V, a deteção de baixa tensão do ATmega328P com os fusíveis do Arduino Uno (por confirmar quando o firmware fixar os fusíveis). O nível alto, o pull-up e a referência do A0 vêm do terminal 5V. O consumo do próprio MCU não está modelado.
+- MCU 2×2 com a opção «Programa do editor» e o exemplo «Placa de teste do editor»: bloco bateria, um bloco LED em cada saída (o bloco MCU não tem LEDs nas saídas), botão em D2 e potenciómetro em A0. «Correr na Bancada» abre esta placa; se a Bancada tiver um circuito próprio com o MCU 2×2 e a bateria, o programa corre nesse circuito. Desfazer volta ao circuito anterior. O semáforo (Circuito 11) também passou a ter o bloco bateria.
+- LED com os 150 Ω do próprio bloco.
+- LDR PDV-P8103: a folha de dados dá 16–33 kΩ a 10 lx, sem valor típico; o modelo usa √(16 · 33) = 22,98 kΩ, sensibilidade 0,75 e 0,5 MΩ no escuro.
 
-Por resolver na Bancada: o LED do kit tem 150 Ω no próprio bloco (a Bancada modela o LED sozinho), e os exemplos com 555, LM386, altifalante, lâmpada e motor usam componentes que não estão nos kits.
+Por resolver na Bancada: a lâmpada e o motor não estão em nenhum kit, e os microcontroladores 1×1 (o do Circuito 7 e o do exemplo «Microcontrolador a piscar um LED») são simplificações com alimentação própria, que também não existem no kit.
 
 ## Passagem para o WordPress (crietiva.web.ua.pt)
 
