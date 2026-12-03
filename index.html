@@ -193,6 +193,10 @@ const VT = 0.025852, STEP_MIN = 1/540/256*1.01;
 const BAT_RINT = 0.3, BAT_ILIM = 0.494, BAT_TRST = 0.39;
 /* Bloco MCU: 220 Ω em série no bloco + ≈25 Ω do pino do ATmega328P; VDD = 5 V */
 const MCU_RPIN = 220, MCU_VDD = 5;  // 220 Ω em série em cada pino (D2.a v1.0): curto a 5 V = 22,7 mA
+/* O MCU 2×2 não tem alimentação própria: liga-se ao bloco bateria pelos terminais 5V e GND e só arranca com
+   VCC = V(5V) − V(GND) acima de MCU_VON. 2,7 V é a deteção de baixa tensão (BOD) do ATmega328P com os fusíveis do
+   Arduino Uno; fica por confirmar quando o firmware fixar os fusíveis. O consumo do próprio MCU não está modelado. */
+const MCU_VON = 2.7;
 /* Terminais do MCU 2×2 com pino digital: [índice do terminal, pino Arduino] */
 const MCU2_IO = [[2,10],[3,9],[4,8],[5,7],[7,2]];
 const PROG_KEY = 'criETiva-programa-v1';
@@ -205,7 +209,7 @@ const LEDC = {
   white:{n:'Branco', c:'#eef3ff', vf:3.0},
 };
 
-const CATS = [['lig','Ligações','lig'],['ali','Alimentação','ali'],['pas','Passivos','pas'],['ctl','Controlo','pas'],['sem','Semicondutores','atv'],['out','Saídas','atv']];
+const CATS = [['lig','Ligações','lig'],['ali','Alimentação','ali'],['pas','Passivos','pas'],['ctl','Controlo','pas'],['sem','Semicondutores','atv'],['mcu','Microcontrolador','atv'],['out','Saídas','atv']];
 const FAM = Object.fromEntries(CATS.map(c=>[c[0],c[2]]));
 const CATNAME = Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
 
@@ -217,7 +221,7 @@ const TYPES = {
   bridge:{n:'Cruzamento',cat:'lig',t:[['horizontal',[1,3]],['vertical',[0,2]]],d:'Dois fios independentes que se cruzam sem se tocarem.'},
   battery:{n:'Bateria',cat:'ali',dim:[2,1],portLabelSize:15,t:[['−',[[0,0,3]]],['+',[[1,0,1]]]],p:{v:5.038,lim:1},d:'Bloco bateria de 2 × 1 (80 × 40 mm): polo − numa ponta, polo + na outra. Bloco da criETiva: célula Li-Po com conversor boost para 5,04 V e limitação de corrente a 0,494 A (sempre ligada). Se a corrente passar o limite, a saída desliga e volta a ligar sozinha ao fim de 0,39 s; se a sobrecarga continuar, repete. Valores de projeto do D2.a, ainda por confirmar em ensaio. A resistência interna é modelada com 0,3 Ω.'},
   mcu:{n:'Microcontrolador',cat:'ali',t:[['GND',[3]],['OUT',[1]]],p:{hz:1},d:'Corre um programa “blink”: liga e desliga a saída OUT (5 V, com 220 Ω em série como os pinos do bloco MCU) à frequência escolhida. A face GND é a referência de 0 V.'},
-  mcu2:{n:'Microcontrolador 2×2',cat:'ali',sz:2,t:[['GND',[[0,1,3]]],['5V',[[0,0,3]]],['D10',[[0,0,0]]],['D9',[[1,0,0]]],['D8',[[1,0,1]]],['D7',[[1,1,1]]],['A0',[[1,1,2]]],['D2',[[0,1,2]]]],p:{prog:'peao',v:5},d:'Bloco microcontrolador (ATmega328P a 5 V) do tamanho de 2 × 2 blocos, com 8 ligações (duas por lado): GND e 5V (saída de alimentação) à esquerda, D10 e D9 em cima, D8 e D7 à direita, D2 e A0 em baixo. Cada pino tem 220 Ω em série no bloco, por isso um curto a 5 V fica em 5 / 220 = 22,7 mA. D9 e D10 têm PWM; A0 é entrada analógica (0 a 1023). Escolhe «Programa do editor» para correr o programa feito em «Programar o MCU», por blocos ou em C. Os outros programas são exemplos fixos; neles D2 tem o pull-up interno ligado, por isso um botão entre D2 e GND lê LOW quando carregado.'},
+  mcu2:{n:'Microcontrolador 2×2',cat:'mcu',sz:2,t:[['GND',[[0,1,3]]],['5V',[[0,0,3]]],['D10',[[0,0,0]]],['D9',[[1,0,0]]],['D8',[[1,0,1]]],['D7',[[1,1,1]]],['A0',[[1,1,2]]],['D2',[[0,1,2]]]],p:{prog:'peao',v:5},d:'Bloco microcontrolador (ATmega328P a 5 V) do tamanho de 2 × 2 blocos, com 8 ligações (duas por lado): GND e 5V à esquerda, D10 e D9 em cima, D8 e D7 à direita, D2 e A0 em baixo. Não tem alimentação própria: liga o bloco bateria aos terminais 5V (polo +) e GND (polo −); sem bateria fica desligado. Cada pino tem 220 Ω em série no bloco, por isso um curto a 5 V fica em 5 / 220 = 22,7 mA. D9 e D10 têm PWM; A0 é entrada analógica (0 a 1023, com a tensão da bateria como referência). Escolhe «Programa do editor» para correr o programa feito em «Programar o MCU», por blocos ou em C. Os outros programas são exemplos fixos; neles D2 tem o pull-up interno ligado, por isso um botão entre D2 e GND lê LOW quando carregado.'},
   mcu3:{n:'Microcontrolador semáforo',cat:'ali',t:[['GND',[3]],['D10 · vermelho',[0]],['D9 · amarelo',[1]],['D8 · verde',[2]]],p:{prog:'peao',v:5},d:'Microcontrolador com três saídas (D10, D9 e D8, como no Arduino Uno) e o botão do peão (D2, com pull-up interno) no próprio bloco. Programa “peão”: verde aceso; ao carregar no botão passa a amarelo 2 s, vermelho 5 s e volta ao verde. Programa “automático”: verde 4 s, amarelo 1,5 s, vermelho 4 s. No modo Testar, carrega no bloco para usar o botão.'},
   resistor:{n:'Resistência',cat:'pas',t:[['A',[3]],['B',[1]]],p:{r:220},d:'Limita a corrente. Lei de Ohm: I = V / R. Se dissipar mais de 0,25 W aquece (fica vermelha).'},
   capacitor:{n:'Condensador',cat:'pas',t:[['+',[3]],['−',[1]]],p:{c:470e-6},d:'Guarda carga elétrica: carrega enquanto tem tensão aos terminais e devolve a energia depois. É eletrolítico, respeita o polo +. O preenchimento mostra a carga.'},
@@ -234,7 +238,7 @@ const TYPES = {
 };
 
 const PROPS = {
-  mcu2:[{k:'prog',l:'Programa',o:[['editor','Programa do editor (Programar o MCU)'],['peao','Semáforo com botão de peão (D10, D9, D8; botão em D2)'],['auto','Semáforo automático (D10, D9, D8)'],['noturna','Luz noturna: A0 < 2,5 V acende D7'],['pisca','Pisca em D7 (1 Hz)']]}],
+  mcu2:[{k:'prog',l:'Programa',o:[['editor','Programa do editor (Programar o MCU)'],['peao','Semáforo com botão de peão (D10, D9, D8; botão em D2)'],['auto','Semáforo automático (D10, D9, D8)'],['noturna','Luz noturna: A0 abaixo de metade acende D7'],['pisca','Pisca em D7 (1 Hz)']]}],
   mcu3:[{k:'prog',l:'Programa',o:[['peao','Semáforo com botão de peão'],['auto','Semáforo automático']]}],
   resistor:[{k:'r',l:'Resistência',o:[10,47,100,220,330,470,1000,2200,4700,10000,47000,100000,130000,150000,160000,180000,200000,220000,240000,270000].map(v=>[v,si(v,'Ω')])}],
   led:[{k:'color',l:'Cor',o:Object.entries(LEDC).map(([k,v])=>[k,v.n+' ('+num(v.vf,2)+' V)'])}],
@@ -298,7 +302,7 @@ function mk(type,x,y,rot=0,props){
   if(type==='battery'){ b.v2=true; b.props.v=5.038; b.props.lim=1; }  // bloco bateria: 5 V fixos com limitador (D2.a)
   return b;
 }
-function commit(){ undoS.push(JSON.stringify(state)); if(undoS.length>120) undoS.shift(); redoS=[]; }
+function commit(){ avisoArranque=''; undoS.push(JSON.stringify(state)); if(undoS.length>120) undoS.shift(); redoS=[]; }
 function changed(){ topoDirty=true; save(); renderInspector(); updateButtons(); }
 function save(){ try{ localStorage.setItem('criETiva-bancada-v1', JSON.stringify(state)); }catch(e){} }
 
@@ -348,7 +352,8 @@ function buildTopo(){
   for(const b of state.blocks){ const nd=tn.get(b.id); for(let i=1;i<nd.length;i++){ const a=cf(nd[0]), c=cf(nd[i]); if(a!==c) cp[a]=c; } }
   const ref=new Map(), hasSrc=new Set();
   for(const b of state.blocks){ if(b.type==='battery'){ const r=cf(tn.get(b.id)[0]); hasSrc.add(r); if(!ref.has(r)) ref.set(r, tn.get(b.id)[0]); } }
-  for(const b of state.blocks){ if(b.type==='mcu'||b.type==='mcu3'||b.type==='mcu2'){ const r=cf(tn.get(b.id)[0]); hasSrc.add(r); if(!ref.has(r)) ref.set(r, tn.get(b.id)[0]); } }
+  // os microcontroladores 1×1 têm fonte própria; o MCU 2×2 não (é alimentado pela bateria)
+  for(const b of state.blocks){ if(b.type==='mcu'||b.type==='mcu3'){ const r=cf(tn.get(b.id)[0]); hasSrc.add(r); if(!ref.has(r)) ref.set(r, tn.get(b.id)[0]); } }
   for(let i=0;i<n;i++){ const r=cf(i); if(!ref.has(r)) ref.set(r,i); }
   const ground=new Set(ref.values());
   const live=new Uint8Array(n); for(let i=0;i<n;i++) live[i]=hasSrc.has(cf(i))?1:0;
@@ -413,10 +418,10 @@ function stepOnce(h){
         case 'buzzer': G(nd[0],nd[1],1/200); break;
         case 'battery': { const bs=rt.bat.get(b.id); if(bs&&bs.off){ G(nd[0],nd[1],1e-9); break; } const g=1/BAT_RINT; G(nd[0],nd[1],g); inj(nd[1],p.v*g); inj(nd[0],-p.v*g); break; }
         case 'mcu2': {
-          const s=rt.mcu.get(b.id)||{}, gnd=nd[0], drv=s.drv||mcu2Idle();
-          G(nd[1],gnd,1/0.2); inj(nd[1],MCU_VDD/0.2); inj(gnd,-MCU_VDD/0.2);
-          MCU2_IO.forEach(([k],i)=>{ const q=drv[i], [gs,vs]=pinNorton(q); G(nd[k],gnd,gs); if(vs){ inj(nd[k],vs*gs); inj(gnd,-vs*gs); } });
-          G(nd[6],gnd,1e-8);
+          // sem fonte própria: cada pino liga-se ao terminal 5V (nível alto, pull-up, PWM) ou ao GND (nível baixo) do bloco
+          const s=rt.mcu.get(b.id)||{}, drv=(s.on&&s.drv)||mcu2Idle();
+          MCU2_IO.forEach(([k],i)=>{ for(const [r,g] of pinLinks(drv[i])) G(nd[k],nd[r],g); });
+          G(nd[6],nd[0],1e-8); G(nd[1],nd[0],1e-9);
           break;
         }
         case 'mcu3': { const s=rt.mcu.get(b.id)||{ph:'G'}, g=1/MCU_RPIN; [['R',1],['Y',2],['G',3]].forEach(([ph,k])=>{ const vs=s.ph===ph?MCU_VDD:0; G(nd[0],nd[k],g); inj(nd[k],vs*g); inj(nd[0],-vs*g); }); break; }
@@ -461,14 +466,14 @@ function stepOnce(h){
 }
 
 
-/* Pino do MCU como equivalente de Norton para a massa do bloco: [condutância, tensão da fonte].
-   PWM (q.d entre 0 e 1): fonte de 5 V com condutância d/220 Ω. É uma aproximação da corrente média num LED
-   (a simulação não segue os 490 Hz do PWM); com d = 0 o pino fica em LOW. */
-function pinNorton(q){
-  if(!q||q.m==='z') return [1e-8,0];
-  if(q.m==='pu') return [1/35000,MCU_VDD];
-  if(q.d!==null&&q.d!==undefined) return q.d>0 ? [q.d/MCU_RPIN,MCU_VDD] : [1/MCU_RPIN,0];
-  return [1/MCU_RPIN,q.v];
+/* Pino do MCU 2×2: ligações [terminal do bloco (1 = 5V, 0 = GND), condutância]. O nível alto vem do terminal 5V,
+   por isso acompanha a tensão da bateria. PWM (q.d entre 0 e 1): condutância d/220 Ω para o 5V. É uma aproximação
+   da corrente média num LED (a simulação não segue os 490 Hz do PWM); com d = 0 o pino fica em LOW. */
+function pinLinks(q){
+  if(!q||q.m==='z') return [[0,1e-8]];
+  if(q.m==='pu') return [[1,1/35000]];
+  if(q.d!==null&&q.d!==undefined) return q.d>0 ? [[1,q.d/MCU_RPIN]] : [[0,1/MCU_RPIN]];
+  return [[q.hi?1:0,1/MCU_RPIN]];
 }
 function mcu2Idle(){ return MCU2_IO.map(()=>({m:'z'})); }
 
@@ -483,8 +488,13 @@ function tickMcu2(b){
   const key=p.prog==='editor' ? 'editor:'+(EDITOR?EDITOR.t:'-') : p.prog;
   if(!s||s.key!==key) s={key, prog:p.prog, ph:'G', t0:rt.t};
   const vp=k=>(V[nd[k]]||0)-(V[nd[0]]||0);
-  const d2=vp(7), a0=vp(6), dt=rt.t-s.t0;
-  s.d2=d2; s.a0=a0; s.btn = s.ready ? d2<1.5 : false; s.ready=true;  // 1.º passo: ainda não há tensões calculadas
+  const vcc=vp(1), d2=vp(7), a0=vp(6);
+  s.d2=d2; s.a0=a0;
+  // sem bateria (ou abaixo do limiar): pinos em alta impedância; quando a alimentação volta, o programa recomeça do início
+  if(vcc<MCU_VON){ if(s.on||s.vm){ s.vm=null; s.err=null; s.serial=''; } s.on=false; s.ready=false; s.ph='G'; s.rem=0; s.drv=mcu2Idle(); rt.mcu.set(b.id,s); return; }
+  if(!s.on){ s.on=true; s.t0=rt.t; s.ph='G'; }
+  const dt=rt.t-s.t0;
+  s.btn = s.ready ? d2<vcc/2 : false; s.ready=true;  // 1.º passo ligado: ainda não há tensões calculadas
   if(p.prog==='editor'){
     if(!s.vm && !s.err){
       if(!EDITOR) s.err='Ainda não há programa: abre «Programar o MCU» e carrega em «Correr na Bancada».';
@@ -494,8 +504,8 @@ function tickMcu2(b){
           // lê sempre as tensões mais recentes (rt.V e a topologia mudam de passo para passo)
           const id=b.id, vNow=k=>{ const n=topo&&topo.tn.get(id); return n ? (rt.V[n[k]]||0)-(rt.V[n[0]]||0) : 0; };
           s.vm=CrietivaC.createVM(CrietivaC.compile(EDITOR.src), {
-            digitalRead:pin=>{ const io=MCU2_IO.find(x=>x[1]===pin); return io ? vNow(io[0])>2.5 : false; },
-            analogRead:()=>Math.min(1023,Math.max(0,Math.floor(vNow(6)*1024/MCU_VDD))),
+            digitalRead:pin=>{ const io=MCU2_IO.find(x=>x[1]===pin); return io ? vNow(io[0])>vNow(1)/2 : false; },
+            analogRead:()=>Math.min(1023,Math.max(0,Math.floor(vNow(6)*1024/Math.max(vNow(1),MCU_VON)))),
             print:t=>{ s.serial=(s.serial+t).slice(-400); },
             sync:true
           });
@@ -505,7 +515,7 @@ function tickMcu2(b){
     if(s.vm){
       s.vm.run(rt.t-s.t0);
       if(s.vm.state==='error') s.err='Erro a correr: '+s.vm.error;
-      s.drv=MCU2_IO.map(([,pin])=>{ const q=s.vm.pins[pin]; if(q.mode===1) return {m:'out', v:q.level?MCU_VDD:0, d:q.duty}; if(q.mode===2) return {m:'pu'}; return {m:'z'}; });
+      s.drv=MCU2_IO.map(([,pin])=>{ const q=s.vm.pins[pin]; if(q.mode===1) return {m:'out', hi:!!q.level, d:q.duty}; if(q.mode===2) return {m:'pu'}; return {m:'z'}; });
     } else s.drv=mcu2Idle();
     rt.mcu.set(b.id,s);
     return;
@@ -521,11 +531,11 @@ function tickMcu2(b){
     s.rem=D[s.ph]-(rt.t-s.t0);
   }
   // níveis das saídas: [D10, D9, D8, D7] (null = entrada, alta impedância); D2 com pull-up interno
-  const v=MCU_VDD; let out;
-  if(p.prog==='peao'||p.prog==='auto') out=[s.ph==='R'?v:0, s.ph==='Y'?v:0, s.ph==='G'?v:0, null];
-  else if(p.prog==='noturna') out=[null,null,null, a0<2.5?v:0];
-  else out=[null,null,null, Math.floor(rt.t*2)%2===0?v:0];
-  s.drv=[...out.map(x=>x===null?{m:'z'}:{m:'out',v:x,d:null}), {m:'pu'}];
+  let out;
+  if(p.prog==='peao'||p.prog==='auto') out=[s.ph==='R', s.ph==='Y', s.ph==='G', null];
+  else if(p.prog==='noturna') out=[null,null,null, a0<vcc/2];
+  else out=[null,null,null, Math.floor(dt*2)%2===0];
+  s.drv=[...out.map(x=>x===null?{m:'z'}:{m:'out',hi:x,d:null}), {m:'pu'}];
   rt.mcu.set(b.id,s);
 }
 
@@ -601,13 +611,18 @@ function outputs(h){
         break;
       }
       case 'mcu2': {
-        const s=rt.mcu.get(b.id)||{}, gnd=nd[0], drv=s.drv||mcu2Idle();
-        o.prog=b.props.prog; o.ph=s.ph; o.rem=s.rem; o.btn=s.btn; o.a0=s.a0; o.v5=V[nd[1]]-V[gnd]; o.i5=(MCU_VDD-o.v5)/0.2;
+        const s=rt.mcu.get(b.id)||{}, gnd=nd[0], drv=(s.on&&s.drv)||mcu2Idle(), vcc=V[nd[1]]-V[gnd];
+        o.prog=b.props.prog; o.on=!!s.on; o.ph=s.ph; o.rem=s.rem; o.btn=s.btn; o.a0=V[nd[6]]-V[gnd]; o.v5=vcc;
         o.err=s.err||''; o.serial=s.serial||''; o.vm=s.vm?{state:s.vm.state, t:s.vm.t}:null;
-        o.pins=MCU2_IO.map(([k,pin],i)=>{ const q=drv[i], v=V[nd[k]]-V[gnd], [gs,vs]=pinNorton(q), ii=gs*(vs-v); const nm='D'+pin;
+        let i5=0;
+        o.pins=MCU2_IO.map(([k,pin],i)=>{ const q=drv[i], v=V[nd[k]]-V[gnd]; let ii=0;
+          for(const [r,g] of pinLinks(q)){ const c=g*((r?vcc:0)-v); ii+=c; if(r) i5+=c; }
+          const nm='D'+pin;
           if(Math.abs(ii)>0.04) W.push('Pino '+nm+' a fornecer '+si(Math.abs(ii),'A')+' (máx. 40 mA)');
           return {nm,v,i:ii,m:q.m,d:q.d,inp:q.m!=='out'}; });
-        if(o.i5>0.5) W.push('Saída 5V do microcontrolador a fornecer '+si(o.i5,'A')+' (máx. 500 mA)');
+        o.i5=i5;  // corrente que os pinos tiram do 5V (o consumo do próprio MCU não está modelado)
+        if(vcc<-0.5) W.push('MCU 2×2 com a alimentação trocada: o + da bateria vai ao terminal 5V');
+        else if(!s.on) W.push('MCU 2×2 desligado: liga o bloco bateria aos terminais 5V e GND');
         if(o.err) W.push('MCU: '+o.err);
         o.v=0; break;
       }
@@ -688,7 +703,7 @@ function sym(b,col,o){
         +`<rect x="-22" y="-14" width="44" height="28" rx="2" fill="none" stroke="var(--chip-ink)" stroke-width="1.2"/>`
         +I('M-16 -14V-19M-8 -14V-19M0 -14V-19M8 -14V-19M16 -14V-19M-16 14V19M-8 14V19M0 14V19M8 14V19M16 14V19',1.1).replace(/var\(--ink\)/g,'var(--chip-ink)')
         +ld(-30,-30,out[0]&&out[0].v>1,'#ff3b2f')+ld(30,-30,out[1]&&out[1].v>1,'#ffd21f')+ld(30,30,out[2]&&out[2].v>1,'#2fd65b')
-        +`<circle cx="-30" cy="30" r="3" fill="${o&&o.v5>4?'#5fb4d2':'none'}" stroke="var(--chip-ink)" stroke-width="1"/>`;
+        +`<circle cx="-30" cy="30" r="3" fill="${o&&o.on?'#5fb4d2':'none'}" stroke="var(--chip-ink)" stroke-width="1"/>`;
     }
     case 'mcu3': { const ph=o?o.ph:'G', pr=rt.pressed.has(b.id);
       return L('M-27 0H-13',col(0))+L('M0 -27V-13',col(1))+L('M13 0H27',col(2))+L('M0 13V27',col(3))
@@ -911,7 +926,7 @@ function rotate(){ const b=sel&&byId(sel); if(!b) return; const r=(b.rot+1)%4; i
 function flip(){ const b=sel&&byId(sel); if(!b) return; commit(); b.flip=!b.flip; changed(); }
 function del(){ const b=sel&&byId(sel); if(!b) return; commit(); state.blocks=state.blocks.filter(x=>x!==b); sel=null; changed(); }
 function nudge(dx,dy){ const b=sel&&byId(sel); if(!b) return; const x=b.x+dx,y=b.y+dy; if(fits(b.type,x,y,b,b.rot)){ commit(); b.x=x; b.y=y; changed(); } }
-function undo(){ if(!undoS.length) return; redoS.push(JSON.stringify(state)); state=JSON.parse(undoS.pop()); sel=null; changed(); }
+function undo(){ if(!undoS.length) return; avisoArranque=''; redoS.push(JSON.stringify(state)); state=JSON.parse(undoS.pop()); sel=null; changed(); }
 function redo(){ if(!redoS.length) return; undoS.push(JSON.stringify(state)); state=JSON.parse(redoS.pop()); sel=null; changed(); }
 function setMode(m){
   mode=m; $('m-edit').setAttribute('aria-pressed',String(m==='edit')); $('m-test').setAttribute('aria-pressed',String(m==='test'));
@@ -991,11 +1006,12 @@ function renderReadings(){
     case 'mcu2': {
       const nm={R:'vermelho',Y:'amarelo',G:'verde'}, mo={out:'saída',pu:'entrada com pull-up',z:'entrada'};
       if(o.prog==='editor'){
-        R.push(['Programa', o.err ? o.err : o.vm ? (EDITOR&&EDITOR.nome?EDITOR.nome+' · ':'')+'a correr há '+num(o.vm.t,1)+' s' : '—']);
+        R.push(['Programa', !o.on ? 'parado (sem alimentação)' : o.err ? o.err : o.vm ? (EDITOR&&EDITOR.nome?EDITOR.nome+' · ':'')+'a correr há '+num(o.vm.t,1)+' s' : '—']);
         if(o.serial) R.push(['Serial (últimas linhas)','<pre style="margin:0;white-space:pre-wrap;font:12px var(--f-mono)">'+o.serial.split('\n').slice(-5).join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>']);
       } else if(o.prog==='peao'||o.prog==='auto'){ R.push(['Semáforo',nm[o.ph]||'—']); if(o.rem>0) R.push(['Muda daqui a',num(o.rem,1)+' s']); else R.push(['À espera','botão em D2']); }
-      R.push(['A0',si(o.a0,'V')+' · '+Math.min(1023,Math.max(0,Math.floor((o.a0||0)*1024/MCU_VDD)))],['5V',si(o.v5,'V')+' · '+si(o.i5,'A')]);
-      o.pins.forEach(q=>R.push([q.nm+' · '+mo[q.m]+(q.d!==null&&q.d!==undefined&&q.m==='out'?' PWM '+Math.round(q.d*100)+' %':''), q.inp?(q.v>2.5?'HIGH':'LOW')+' · '+si(q.v,'V'):si(q.v,'V')+' · '+si(q.i,'A')]));
+      R.unshift(['Alimentação (5V–GND)', si(o.v5,'V')+' · '+(o.on ? si(o.i5,'A')+' para os pinos' : 'desligado: liga o bloco bateria aos terminais 5V e GND')]);
+      R.push(['A0',si(o.a0,'V')+(o.on?' · '+Math.min(1023,Math.max(0,Math.floor((o.a0||0)*1024/o.v5))):'')]);
+      o.pins.forEach(q=>R.push([q.nm+' · '+mo[q.m]+(q.d!==null&&q.d!==undefined&&q.m==='out'?' PWM '+Math.round(q.d*100)+' %':''), q.inp?(q.v>o.v5/2?'HIGH':'LOW')+' · '+si(q.v,'V'):si(q.v,'V')+' · '+si(q.i,'A')]));
       if(o.prog==='editor') R.push(['Editar','<a href="site/programar.html">Programar o MCU</a>']);
       break;
     }
@@ -1016,11 +1032,13 @@ function renderReadings(){
   el.innerHTML=R.map(([a,v])=>`<dt>${a}</dt><dd>${v}</dd>`).join('');
 }
 
+let avisoArranque='';
 function renderStatus(){
   const n=state.blocks.length;
   let h=`<span class="mono">t = ${num(rt.t,1)} s</span><span>${n} blocos · ${topo?topo.n:0} nós</span>`;
   if(paused) h+=`<span class="chip warn">Simulação em pausa</span>`;
   if(!rt.conv) h+=`<span class="chip warn">O cálculo não convergiu neste instante</span>`;
+  if(avisoArranque) h+=`<span class="chip">${avisoArranque}</span>`;
   if(rt.warns.length) h+=rt.warns.map(w=>`<span class="chip warn">${w}</span>`).join('');
   else if(n) h+=`<span class="chip ok">Sem avisos</span>`;
   $('status').innerHTML=h;
@@ -1051,7 +1069,7 @@ const EX={
   k11:{n:'Circuito 8 · Pisca-pisca só com transístores',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('resistor',2,1,1,{"r": 47000}),B('wire',2,2,1),B('tee',2,3,1),B('resistor',3,1,1,{"r": 47000}),B('wire',3,2,1),B('tee',3,3,3),B('capacitor',1,3,0,{"c": 1e-05}),B('capacitor',4,3,2,{"c": 1e-05}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
   k12:{n:'Circuito 9 · Alarme de gaveta (LDR + besouro)',b:[B('corner',0,0,0),B('tee',1,0,0),B('corner',2,0,1),B('battery',0,1,3),B('wire',0,3,1),B('corner',0,4,3),B('ldr',1,1,1,{"light": 0.1}),B('tee',1,2,3),B('resistor',1,3,1,{"r": 10000}),B('tee',1,4,2),B('buzzer',2,1,1),B('npn',2,2,0),B('wire',2,3,1),B('corner',2,4,2)]},
   k13:{n:'Circuito 10 · Memória de 1 bit (biestável com 2 transístores)',b:[B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('tee',5,0,0),B('corner',6,0,1),B('resistor',0,1,1,{"r": 220}),B('led',0,2,1,{"color": "red"}),B('tee',0,3,3),B('wire',0,4,1),B('npn',0,5,0),B('resistor',5,1,1,{"r": 220}),B('led',5,2,1,{"color": "blue"}),B('tee',5,3,1),B('npn',5,4,0),B('wire',5,5,1),B('button',2,1,1,{"note": "Azul"}),B('resistor',2,2,1,{"r": 10000}),B('tee',2,3,1),B('button',3,1,1,{"note": "Verm."}),B('resistor',3,2,1,{"r": 10000}),B('tee',3,3,3),B('resistor',1,3,0,{"r": 10000}),B('resistor',4,3,0,{"r": 10000}),B('corner',2,4,3),B('bridge',3,4,0),B('wire',4,4,0),B('corner',3,5,2),B('wire',2,5,0),B('wire',1,5,0),B('battery',6,1,3),B('wire',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('wire',4,6,0),B('tee',5,6,2),B('corner',6,6,2)],flip:[[0, 5]]},
-  k15:{n:'Circuito 11 · Semáforo com botão de peão (microcontrolador 2×2)',b:[B('mcu2',2,3,0,{"prog": "peao", "v": 5}),B('resistor',2,2,1,{"r": 220}),B('led',2,1,3,{"color": "red"}),B('resistor',3,2,1,{"r": 220}),B('led',3,1,3,{"color": "yellow"}),B('resistor',4,3,0,{"r": 220}),B('led',5,3,0,{"color": "green"}),B('corner',0,0,0),B('wire',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('wire',6,1,1),B('wire',6,2,1),B('corner',6,3,2),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('corner',0,4,3),B('tee',1,4,0),B('button',1,5,1,{"note": "Peão"}),B('corner',1,6,3),B('corner',2,6,2),B('wire',2,5,1)]},
+  k15:{n:'Circuito 11 · Semáforo com botão de peão (microcontrolador 2×2)',b:[B('mcu2',2,3,0,{"prog": "peao", "v": 5}),B('resistor',2,2,1,{"r": 220}),B('led',2,1,3,{"color": "red"}),B('resistor',3,2,1,{"r": 220}),B('led',3,1,3,{"color": "yellow"}),B('resistor',4,3,0,{"r": 220}),B('led',5,3,0,{"color": "green"}),B('corner',0,0,0),B('tee',1,0,0),B('battery',1,1,1),B('corner',1,3,3),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('wire',5,0,0),B('corner',6,0,1),B('wire',6,1,1),B('wire',6,2,1),B('corner',6,3,2),B('wire',0,1,1),B('wire',0,2,1),B('wire',0,3,1),B('corner',0,4,3),B('tee',1,4,0),B('button',1,5,1,{"note": "Peão"}),B('corner',1,6,3),B('corner',2,6,2),B('wire',2,5,1)]},
   led:{n:'LED com resistência',b:[B('battery',4,4,0),B('resistor',6,4,0,{r:220}),B('led',7,4,0,{color:'red'}),B('corner',8,4,1),B('wire',8,5,1),B('corner',8,6,2),B('wire',7,6,0),B('switch',6,6,0,{on:true}),B('wire',4,6,0),B('corner',3,6,3),B('wire',3,5,1),B('corner',3,4,0),B('wire',5,6,0)]},
   pot:{n:'Potenciómetro controla o brilho',b:[B('battery',3,3,0),B('pot',5,3,0,{r:10000,pos:0.05}),B('corner',6,3,1),B('wire',6,4,1),B('wire',6,5,1),B('corner',6,6,2),B('resistor',5,4,1,{r:100}),B('led',5,5,1,{color:'green'}),B('tee',5,6,2),B('wire',3,6,0),B('corner',2,6,3),B('wire',2,5,1),B('wire',2,4,1),B('corner',2,3,0),B('wire',4,6,0)]},
   npn:{n:'Transístor como interruptor',b:[B('battery',1,4,3),B('wire',1,3,1),B('wire',1,2,1),B('corner',1,1,0),B('wire',2,1,0),B('tee',3,1,0),B('wire',4,1,0),B('wire',5,1,0),B('corner',6,1,1),B('resistor',6,2,1,{r:220}),B('led',6,3,1,{color:'yellow'}),B('npn',6,4,0),B('wire',6,5,1),B('wire',6,6,1),B('corner',6,7,2),B('button',3,2,1),B('wire',3,3,1),B('corner',3,4,3),B('wire',4,4,0),B('resistor',5,4,0,{r:10000}),B('wire',1,6,1),B('corner',1,7,3),B('wire',2,7,0),B('wire',3,7,0),B('wire',4,7,0),B('wire',5,7,0)]},
@@ -1075,14 +1093,15 @@ function loadExample(k){
 /* Placa de teste do editor («Correr na Bancada»). O bloco MCU não tem LEDs nas saídas (cada pino só tem 220 Ω em série),
    por isso a placa liga um bloco LED a cada saída, com as cores da placa de teste do editor: D10 vermelho, D9 amarelo,
    D8 verde e D7 azul. Botão de D2 para GND e potenciómetro em A0 (espelhado: GND à esquerda e 5 V à direita, por isso
-   arrastar para a direita sobe a tensão). O cruzamento ao lado do terminal 5V leva os 5 V para fora do anel de GND. */
+   arrastar para a direita sobe a tensão). O bloco bateria (à direita, em baixo) alimenta o MCU: o − liga ao anel de GND
+   e o + aos 5 V, que dão a volta por baixo e pela esquerda até ao terminal 5V e passam o anel de GND no cruzamento. */
 EX.teste={n:'Placa de teste do editor (MCU 2×2 com um LED em cada saída)',b:[
   B('mcu2',2,2,0,{prog:'editor',v:5}),
   B('led',2,1,3,{color:'red'}),B('led',3,1,3,{color:'yellow'}),B('led',4,2,0,{color:'green'}),B('led',4,3,0,{color:'blue'}),
   B('button',2,4,1,{note:'D2'}),B('wire',3,4,1),B('pot',3,5,2,{r:10000,pos:0.5}),
-  B('bridge',1,2,0),B('tee',1,3,3),B('wire',1,1,1),B('corner',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('corner',5,0,1),B('wire',5,1,1),B('tee',5,2,1),B('corner',5,3,2),
+  B('bridge',1,2,0),B('tee',1,3,3),B('wire',1,1,1),B('corner',1,0,0),B('tee',2,0,0),B('tee',3,0,0),B('wire',4,0,0),B('corner',5,0,1),B('wire',5,1,1),B('tee',5,2,1),B('tee',5,3,1),B('battery',5,4,1),B('corner',5,6,2),
   B('wire',1,4,1),B('corner',1,5,3),B('tee',2,5,2),
-  B('corner',0,2,0),B('wire',0,3,1),B('wire',0,4,1),B('wire',0,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('corner',4,6,2),B('corner',4,5,1)
+  B('corner',0,2,0),B('wire',0,3,1),B('wire',0,4,1),B('wire',0,5,1),B('corner',0,6,3),B('wire',1,6,0),B('wire',2,6,0),B('wire',3,6,0),B('tee',4,6,2),B('corner',4,5,1)
 ],flip:[[3,5]]};
 /* Reconhece um exemplo tal como foi carregado (tipo, posição relativa, rotação e espelho de cada bloco; ignora as propriedades) */
 function assinatura(l){
@@ -1175,10 +1194,15 @@ try{
 }catch(e){}
 if(!loaded){ loadExample('led'); undoS=[]; }
 if(new URLSearchParams(location.search).get('prog')==='editor'){
-  /* Vindo do editor («Correr na Bancada»): um circuito próprio com o MCU 2×2 fica e passa a correr o programa do editor.
-     Sem MCU 2×2, ou com um dos exemplos tal como foi carregado, abre a placa de teste (Desfazer volta ao circuito anterior). */
-  const exAtual=exemploDe(state.blocks);
-  if(!state.blocks.some(b=>b.type==='mcu2') || (exAtual && exAtual!=='teste')) loadExample('teste');
+  /* Vindo do editor («Correr na Bancada»): um circuito próprio com o MCU 2×2 e a bateria fica e passa a correr o programa
+     do editor. Sem MCU 2×2 ou sem bateria, ou com um dos exemplos tal como foi carregado, abre a placa de teste
+     (Desfazer volta ao circuito anterior). */
+  const exAtual=exemploDe(state.blocks), temMcu=state.blocks.some(b=>b.type==='mcu2'), temBat=state.blocks.some(b=>b.type==='battery');
+  if(!temMcu || !temBat || (exAtual && exAtual!=='teste')){
+    const proprio=temMcu && !exAtual;
+    loadExample('teste');  // (o commit() do loadExample limpa o aviso; só depois se escreve)
+    if(proprio) avisoArranque='Abri a placa de teste do editor porque o teu circuito não tinha bateria. Desfazer volta a ele.';
+  }
   let m=null; for(const b of state.blocks) if(b.type==='mcu2'){ b.props.prog='editor'; m=m||b; }
   sel=m?m.id:null; resetSim(); setMode('test');
   history.replaceState(null,'',location.pathname);
