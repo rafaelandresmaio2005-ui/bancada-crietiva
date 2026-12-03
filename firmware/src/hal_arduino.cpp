@@ -7,23 +7,23 @@
 #include "config.h"
 #include "boards/board.h"
 
-const uint8_t hal_board_id = BOARD_ID;
-const char hal_board_name[] = BOARD_NAME;
+const uint8_t cet_hal_board_id = BOARD_ID;
+const char cet_hal_board_name[] = BOARD_NAME;
 
-void hal_init(void) {
+void cet_hal_init(void) {
   Serial.begin(SERIAL_BAUD);
   /* ESP32: o ADC fica com os valores por omissão do núcleo Arduino (12 bits, atenuação de 11 dB) */
   for (uint8_t i = 0; i < VM_NPINS; i++) pinMode(BOARD_PIN[i], INPUT);
 }
 
-int hal_serial_read(void) { return Serial.available() > 0 ? Serial.read() : -1; }
-void hal_serial_write(const uint8_t *buf, uint16_t n) { Serial.write(buf, n); }
+int cet_hal_serial_read(void) { return Serial.available() > 0 ? Serial.read() : -1; }
+void cet_hal_serial_write(const uint8_t *buf, uint16_t n) { Serial.write(buf, n); }
 
-uint32_t hal_millis(void) { return millis(); }
-uint32_t hal_micros(void) { return micros(); }
-void hal_delay_us(uint16_t us) { delayMicroseconds(us); }
+uint32_t cet_hal_millis(void) { return millis(); }
+uint32_t cet_hal_micros(void) { return micros(); }
+void cet_hal_delay_us(uint16_t us) { delayMicroseconds(us); }
 
-void hal_pin_mode(uint8_t idx, uint8_t mode) {
+void cet_hal_pin_mode(uint8_t idx, uint8_t mode) {
   uint8_t m = mode == PM_OUTPUT ? OUTPUT : mode == PM_INPUT_PULLUP ? INPUT_PULLUP : INPUT;
 #if !BOARD_A0_HAS_PULLUP
   if (idx == 5 && m == INPUT_PULLUP) m = INPUT;
@@ -31,11 +31,11 @@ void hal_pin_mode(uint8_t idx, uint8_t mode) {
   pinMode(BOARD_PIN[idx], m);
 }
 
-void hal_pin_write(uint8_t idx, uint8_t level) { digitalWrite(BOARD_PIN[idx], level ? HIGH : LOW); }
+void cet_hal_pin_write(uint8_t idx, uint8_t level) { digitalWrite(BOARD_PIN[idx], level ? HIGH : LOW); }
 
-uint8_t hal_pin_read(uint8_t idx) { return digitalRead(BOARD_PIN[idx]) == HIGH ? 1 : 0; }
+uint8_t cet_hal_pin_read(uint8_t idx) { return digitalRead(BOARD_PIN[idx]) == HIGH ? 1 : 0; }
 
-uint16_t hal_adc10(uint8_t idx) {
+uint16_t cet_hal_adc10(uint8_t idx) {
 #if defined(ESP32)
   /* tensão calibrada (mV) convertida para a escala de 10 bits do ATmega328P */
   uint32_t mv = analogReadMilliVolts(BOARD_PIN[idx]);
@@ -46,7 +46,7 @@ uint16_t hal_adc10(uint8_t idx) {
 #endif
 }
 
-void hal_pwm(uint8_t idx, uint8_t duty) {
+void cet_hal_pwm(uint8_t idx, uint8_t duty) {
   if (duty) { analogWrite(BOARD_PIN[idx], duty); return; }
 #if defined(__AVR__)
   /* no AVR, o digitalWrite desliga o temporizador do pino; a VM volta a configurar o pino a seguir */

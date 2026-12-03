@@ -74,28 +74,28 @@ static bool is_pwm(uint8_t i) { return VM_PIN_NUM[i] == 9 || VM_PIN_NUM[i] == 10
 /* Aplica ao hardware o estado lógico do pino (modo, nível, PWM), como o modelo do site o descreve. */
 static void pin_apply(uint8_t i, uint8_t mode, uint8_t level, uint8_t duty) {
   vm_pin_t *s = &vm.pins[i];
-  if (s->duty && !duty) hal_pwm(i, 0);                  /* sai do PWM */
+  if (s->duty && !duty) cet_hal_pwm(i, 0);                  /* sai do PWM */
   if (duty) {
-    hal_pwm(i, duty);
+    cet_hal_pwm(i, duty);
   } else {
     /* A0 é só entrada no hardware: pinMode(A0, OUTPUT) fica registado mas o pino continua entrada */
     uint8_t hw = (i == IDX_A0 && mode == PM_OUTPUT) ? PM_INPUT : mode;
-    if (s->mode != mode || s->duty || !s->hw_ok) hal_pin_mode(i, hw);
-    if (hw == PM_OUTPUT) hal_pin_write(i, level);
+    if (s->mode != mode || s->duty || !s->hw_ok) cet_hal_pin_mode(i, hw);
+    if (hw == PM_OUTPUT) cet_hal_pin_write(i, level);
   }
   s->mode = mode; s->level = level; s->duty = duty; s->hw_ok = 1;
 }
 
 static void pins_reset(void) {
   for (uint8_t i = 0; i < VM_NPINS; i++) {
-    if (vm.pins[i].duty) hal_pwm(i, 0);
+    if (vm.pins[i].duty) cet_hal_pwm(i, 0);
     vm.pins[i].mode = PM_INPUT; vm.pins[i].level = 0; vm.pins[i].duty = 0; vm.pins[i].hw_ok = 1;
-    hal_pin_mode(i, PM_INPUT);
+    cet_hal_pin_mode(i, PM_INPUT);
   }
 }
 
 /* ---------------- Serial.print ---------------- */
-static void out(const char *s, uint8_t n) { hal_serial_write((const uint8_t *)s, n); }
+static void out(const char *s, uint8_t n) { cet_hal_serial_write((const uint8_t *)s, n); }
 
 static void print_uint(uint32_t v, uint8_t base) {
   char b[33]; uint8_t n = 0;
@@ -139,13 +139,13 @@ static void print_float(float f, int32_t fmt) {
 
 /* ---------------- tempo ---------------- */
 static void wait_us(uint32_t us) {            /* espera não bloqueante (a porta série continua a ser lida) */
-  vm.waiting = true; vm.wait_in_us = true; vm.wait_start = hal_micros(); vm.wait_len = us;
+  vm.waiting = true; vm.wait_in_us = true; vm.wait_start = cet_hal_micros(); vm.wait_len = us;
 }
 static void wait_ms(uint32_t ms) {
-  vm.waiting = true; vm.wait_in_us = false; vm.wait_start = hal_millis(); vm.wait_len = ms;
+  vm.waiting = true; vm.wait_in_us = false; vm.wait_start = cet_hal_millis(); vm.wait_len = ms;
 }
 static bool still_waiting(void) {
-  uint32_t now = vm.wait_in_us ? hal_micros() : hal_millis();
+  uint32_t now = vm.wait_in_us ? cet_hal_micros() : cet_hal_millis();
   return (uint32_t)(now - vm.wait_start) < vm.wait_len;
 }
 
@@ -173,14 +173,14 @@ SMALL static void sys(uint8_t id) {
       int32_t p = pop();
       int8_t i = check_pin(p); if (i < 0) return;
       if (vm.pins[i].mode == PM_OUTPUT) push(vm.pins[i].level);
-      else push(hal_pin_read((uint8_t)i) ? 1 : 0);
+      else push(cet_hal_pin_read((uint8_t)i) ? 1 : 0);
       return;
     }
     case SYS_ANALOGREAD: {
       int32_t p = pop();
       if (p == 0) p = VM_PIN_A0;
       if (p != VM_PIN_A0) { fail(ERR_ADC_PIN, p); return; }
-      uint16_t v = hal_adc10(IDX_A0);
+      uint16_t v = cet_hal_adc10(IDX_A0);
       push(v > 1023 ? 1023 : v);
       return;
     }
@@ -201,11 +201,11 @@ SMALL static void sys(uint8_t id) {
     }
     case SYS_DELAYUS: {
       int32_t us = pop();
-      if (us > 0) { if (us < 1000) hal_delay_us((uint16_t)us); else wait_us((uint32_t)us); }
+      if (us > 0) { if (us < 1000) cet_hal_delay_us((uint16_t)us); else wait_us((uint32_t)us); }
       push(0); return;
     }
-    case SYS_MILLIS: push((int32_t)(hal_millis() - vm.t0_ms)); return;
-    case SYS_MICROS: push((int32_t)(hal_micros() - vm.t0_us)); return;
+    case SYS_MILLIS: push((int32_t)(cet_hal_millis() - vm.t0_ms)); return;
+    case SYS_MICROS: push((int32_t)(cet_hal_micros() - vm.t0_us)); return;
     case SYS_MAP: {
       int32_t d = pop(), c = pop(), b = pop(), a = pop(), x = pop();
       if (b == a) { fail(ERR_MAP, 0); return; }
@@ -267,8 +267,8 @@ void vm_start(uint16_t len) {
   vm.waiting = false;
   vm.seed = 12345;
   memset(vm.globals, 0, sizeof vm.globals);
-  vm.t0_ms = hal_millis();
-  vm.t0_us = hal_micros();
+  vm.t0_ms = cet_hal_millis();
+  vm.t0_us = cet_hal_micros();
   vm.state = VM_RUNNING;
 }
 

@@ -14,10 +14,10 @@ static uint16_t len, pos, crc, rx_crc;
 static uint8_t data[PROTO_MAX_DATA];
 static uint32_t last;
 
-void proto_init(void) { st = S_SYNC1; last = hal_millis(); }
+void proto_init(void) { st = S_SYNC1; last = cet_hal_millis(); }
 
 void proto_feed(uint8_t b) {
-  uint32_t now = hal_millis();
+  uint32_t now = cet_hal_millis();
   if (st != S_SYNC1 && (uint32_t)(now - last) > PROTO_TIMEOUT_MS) st = S_SYNC1;   /* trama interrompida */
   last = now;
   switch (st) {
@@ -46,7 +46,7 @@ void proto_send(uint8_t c, const uint8_t *d, uint16_t n) {
   for (uint8_t i = 2; i < 5; i++) k = crc16_update(k, h[i]);
   for (uint16_t i = 0; i < n; i++) k = crc16_update(k, d[i]);
   uint8_t t[2] = { (uint8_t)(k & 0xFF), (uint8_t)(k >> 8) };
-  hal_serial_write(h, 5);
-  if (n) hal_serial_write(d, n);
-  hal_serial_write(t, 2);
+  cet_hal_serial_write(h, 5);
+  if (n) cet_hal_serial_write(d, n);
+  cet_hal_serial_write(t, 2);
 }

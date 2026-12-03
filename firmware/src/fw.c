@@ -22,7 +22,7 @@ static void send_info(uint8_t code) {
   d[n++] = FW_VERSION_MINOR;
   d[n++] = VM_BC_VERSION;
   d[n++] = (uint8_t)vm.state;
-  d[n++] = hal_board_id;
+  d[n++] = cet_hal_board_id;
   d[n++] = (uint8_t)(PROG_MAX & 0xFF); d[n++] = (uint8_t)(PROG_MAX >> 8);
   d[n++] = (uint8_t)(vm.len & 0xFF); d[n++] = (uint8_t)(vm.len >> 8);
   d[n++] = vm.err;
@@ -31,7 +31,7 @@ static void send_info(uint8_t code) {
   d[n++] = (uint8_t)VM_GLOBALS;
   d[n++] = (uint8_t)VM_STACK;
   d[n++] = (uint8_t)VM_CALLS;
-  for (const char *s = hal_board_name; *s && n < PROTO_MAX_DATA; s++) d[n++] = (uint8_t)*s;
+  for (const char *s = cet_hal_board_name; *s && n < PROTO_MAX_DATA; s++) d[n++] = (uint8_t)*s;
   proto_send(code, d, n);
 }
 
@@ -100,7 +100,7 @@ void fw_frame(uint8_t cmd, const uint8_t *data, uint16_t len) {
 }
 
 void fw_setup(void) {
-  hal_init();
+  cet_hal_init();
   proto_init();
   memset(&vm, 0, sizeof vm);
   vm.state = VM_IDLE;
@@ -112,7 +112,7 @@ void fw_setup(void) {
 void fw_loop(void) {
   int b;
   uint8_t n = 0;
-  while (n++ < 64 && (b = hal_serial_read()) >= 0) proto_feed((uint8_t)b);
+  while (n++ < 64 && (b = cet_hal_serial_read()) >= 0) proto_feed((uint8_t)b);
   vm_run(VM_SLICE);
   if (vm.state == VM_ERROR && !vm.err_sent) {
     uint8_t d[5] = { vm.err, (uint8_t)(vm.line & 0xFF), (uint8_t)(vm.line >> 8),

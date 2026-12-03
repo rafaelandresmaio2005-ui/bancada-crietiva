@@ -25,29 +25,29 @@ int host_adc = 512;
 FILE *host_in = NULL;
 FILE *host_out = NULL;
 
-const uint8_t hal_board_id = 99;
-const char hal_board_name[] = "PC (teste)";
+const uint8_t cet_hal_board_id = 99;
+const char cet_hal_board_name[] = "PC (teste)";
 
 static uint8_t mode[VM_NPINS];
 
-void hal_init(void) {}
-int hal_serial_read(void) {
+void cet_hal_init(void) {}
+int cet_hal_serial_read(void) {
   if (host_live) { unsigned char c; ssize_t r = read(0, &c, 1); return r == 1 ? c : -1; }
   if (!host_in) return -1;
   int c = fgetc(host_in); return c == EOF ? -1 : c;
 }
-void hal_serial_write(const uint8_t *buf, uint16_t n) {
+void cet_hal_serial_write(const uint8_t *buf, uint16_t n) {
   if (host_live) { while (n) { ssize_t w = write(1, buf, n); if (w <= 0) { if (errno == EAGAIN) continue; return; } buf += w; n -= (uint16_t)w; } return; }
   fwrite(buf, 1, n, host_out ? host_out : stdout);
 }
-uint32_t hal_millis(void) { return (uint32_t)(now_us() / 1000u); }
-uint32_t hal_micros(void) { return (uint32_t)now_us(); }
-void hal_delay_us(uint16_t us) { if (host_live) usleep(us); else host_now_us += us; }
-void hal_pin_mode(uint8_t idx, uint8_t m) { mode[idx] = m; }
-void hal_pin_write(uint8_t idx, uint8_t level) { (void)idx; (void)level; }
-uint8_t hal_pin_read(uint8_t idx) { return mode[idx] == PM_INPUT_PULLUP; }
-uint16_t hal_adc10(uint8_t idx) { (void)idx; return (uint16_t)host_adc; }
-void hal_pwm(uint8_t idx, uint8_t duty) { (void)idx; (void)duty; }
+uint32_t cet_hal_millis(void) { return (uint32_t)(now_us() / 1000u); }
+uint32_t cet_hal_micros(void) { return (uint32_t)now_us(); }
+void cet_hal_delay_us(uint16_t us) { if (host_live) usleep(us); else host_now_us += us; }
+void cet_hal_pin_mode(uint8_t idx, uint8_t m) { mode[idx] = m; }
+void cet_hal_pin_write(uint8_t idx, uint8_t level) { (void)idx; (void)level; }
+uint8_t cet_hal_pin_read(uint8_t idx) { return mode[idx] == PM_INPUT_PULLUP; }
+uint16_t cet_hal_adc10(uint8_t idx) { (void)idx; return (uint16_t)host_adc; }
+void cet_hal_pwm(uint8_t idx, uint8_t duty) { (void)idx; (void)duty; }
 
 /* armazenamento em memória; "saved" simula a memória não volátil */
 static uint8_t prog[PROG_MAX];
