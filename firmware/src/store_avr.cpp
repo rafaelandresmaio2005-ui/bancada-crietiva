@@ -1,13 +1,19 @@
 /* criETiva — programa do aluno no ATmega328P (ver store.h).
  *
- * Programa: flash 004000h–005FFFh (8 KB, 64 páginas de 128 B), escrita com a função do_spm do
- * Optiboot (o firmware corre na secção de aplicação e não pode executar SPM diretamente).
+ * Programa: flash 005E00h–007DFFh (8 KB, 64 páginas de 128 B), logo abaixo do Optiboot, escrita
+ * com a função do_spm do Optiboot (o firmware corre na secção de aplicação e não pode executar SPM
+ * diretamente). Decisão de 3-12-2026: o D2.a tinha 004000h–005FFFh, que só deixava 16 KB para o
+ * firmware; assim ficam 24 064 B (000000h–005DFFh).
+ * As páginas de 007000h a 007DFFh estão na secção NRWW: enquanto são escritas o CPU fica parado
+ * (alguns ms), o que não faz mal porque as interrupções já estão desligadas durante a escrita.
  * Registo de programa válido: 5 bytes na EEPROM (marca, comprimento, CRC), escritos só depois de o
  * CRC do programa completo ser verificado. [proposta: o D2.a não diz onde fica o registo]
  *
- * Requisitos: Optiboot 8 ou mais recente com do_spm (por exemplo o do MiniCore), com a secção de
- * arranque de 512 B em 7E00h (fusível alto 0xDE). O Optiboot 4.4 do Arduino Uno não tem do_spm:
- * nesse caso store_begin() falha e o site mostra a mensagem correspondente.
+ * Requisitos: Optiboot 8 ou mais recente com do_spm, com a secção de arranque de 512 B em 7E00h
+ * (fusível alto 0xDE), e bits de bloqueio que deixem a aplicação ler a secção de arranque (0x2F:
+ * o Optiboot fica protegido contra escrita; com o 0x0F do Uno, o firmware não consegue ler a
+ * versão do Optiboot). O Optiboot 4.4 do Arduino Uno não tem do_spm. Em qualquer destes casos
+ * store_begin() falha e o site mostra a mensagem correspondente.
  */
 #if defined(__AVR__)
 #include <avr/io.h>
@@ -20,8 +26,12 @@
 #include "proto.h"
 #include "config.h"
 
-#define PROG_BASE 0x4000u
+#define PROG_BASE 0x5E00u                     /* 005E00h–007DFFh */
 #define PAGE SPM_PAGESIZE                     /* 128 B no ATmega328P */
+#define BOOT_START (FLASHEND + 1u - 512u)     /* Optiboot: 7E00h */
+
+static_assert(PROG_BASE % PAGE == 0, "a zona do programa tem de começar numa página");
+static_assert(PROG_BASE + PROG_MAX <= BOOT_START, "a zona do programa não pode entrar no Optiboot");
 
 /* do_spm do Optiboot: "rjmp do_spm" no 2.º endereço da secção de arranque (512 B em 7E00h) */
 typedef void (*do_spm_t)(uint16_t address, uint8_t command, uint16_t data);

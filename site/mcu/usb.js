@@ -48,7 +48,7 @@
     4: 'o programa é grande demais para o bloco',
     5: 'erro de transmissão (CRC); tenta outra vez',
     6: 'o bloco recusou o programa (versão do firmware diferente da do site?)',
-    7: 'o bloco não conseguiu gravar o programa (no ATmega328P é preciso o Optiboot 8, com do_spm)',
+    7: 'o bloco não conseguiu gravar o programa (no ATmega328P é preciso o Optiboot 8, com do_spm, e os bits de bloqueio a 0x2F)',
     8: 'o bloco não tem nenhum programa guardado'
   };
 
