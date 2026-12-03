@@ -1,0 +1,46 @@
+/* criETiva — camada de abstração do hardware (HAL).
+ *
+ * Os pinos são sempre os 6 terminais lógicos do bloco MCU, por índice:
+ *   0 = D2, 1 = D7, 2 = D8, 3 = D9 (PWM), 4 = D10 (PWM), 5 = A0
+ * Cada placa traduz o índice para o pino físico na sua tabela (boards/board_*.h). Para mudar do
+ * ESP32 para a placa da criETiva só muda a tabela e a implementação do armazenamento (store.h).
+ *
+ * Implementações: hal_arduino.cpp (ESP32 e ATmega328P, com o núcleo Arduino) e
+ * test/host/hal_host.c (PC, para os testes).
+ */
+#ifndef CRIETIVA_HAL_H
+#define CRIETIVA_HAL_H
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void hal_init(void);
+
+/* Porta série (USB) */
+int hal_serial_read(void);                               /* -1 se não houver byte */
+void hal_serial_write(const uint8_t *buf, uint16_t n);
+
+/* Tempo */
+uint32_t hal_millis(void);
+uint32_t hal_micros(void);
+void hal_delay_us(uint16_t us);                          /* espera ativa curta (< 1 ms) */
+
+/* Pinos (índice lógico 0..5) */
+void hal_pin_mode(uint8_t idx, uint8_t mode);            /* PM_INPUT, PM_OUTPUT, PM_INPUT_PULLUP */
+void hal_pin_write(uint8_t idx, uint8_t level);
+uint8_t hal_pin_read(uint8_t idx);
+uint16_t hal_adc10(uint8_t idx);                         /* 0..1023, proporcional à tensão de referência da placa */
+void hal_pwm(uint8_t idx, uint8_t duty);                 /* 1..254 liga o PWM; 0 desliga-o (o pino fica como estava) */
+
+/* Identificação da placa (resposta ao PING) */
+extern const uint8_t hal_board_id;
+extern const char hal_board_name[];
+
+#ifdef __cplusplus
+}
+#endif
+#endif

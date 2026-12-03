@@ -1,0 +1,98 @@
+# Firmware do bloco MCU (Puzzle Circuits · criETiva)
+
+Firmware do bloco microcontrolador: recebe o programa do editor do site (`site/programar.html`) pela porta USB, guarda-o e corre-o. Funciona já num **ESP32 DevKit** (protótipo) e está preparado para o **bloco MCU da criETiva (ATmega328P)**: para trocar de placa só muda a tabela de pinos e o sítio onde o programa é guardado.
+
+```
+blocos (Kit 3) ─┐
+                ├─> C (subconjunto) ─> bytecode ─> USB (IF-08, 57 600 baud) ─> máquina virtual no bloco
+C (Kit 4) ──────┘        site/mcu/crietiva-bc.js       site/mcu/usb.js          firmware/src/vm.c
+```
+
+O subconjunto de C é o do simulador do site (`site/mcu/crietiva-c.js`): os mesmos programas, os mesmos erros com a mesma frase e a mesma linha. O protocolo e o formato do bytecode estão em [PROTOCOLO.md](PROTOCOLO.md).
+
+## Estado
+
+| Placa | Ambiente PlatformIO | Estado |
+|---|---|---|
+| ESP32 DevKit (ESP32-WROOM-32) | `esp32dev` | Escrito para o núcleo Arduino-ESP32; **ainda não testado numa placa** |
+| Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila com avr-gcc: 14,8 KB de flash (limite 16 KB) e 1 055 B de RAM estática; **ainda não testado numa placa** |
+| PC (testes) | `test/host` | 36 testes passam (programas iguais ao site + protocolo) |
+
+## Ligações no protótipo ESP32 (remapeamento)
+
+Os terminais do bloco são sempre D2, D7, D8, D9, D10 e A0. No ESP32 ficam assim (`src/boards/board_esp32_devkit.h`):
+
+| Terminal do bloco | GPIO do ESP32 | Notas |
+|---|---|---|
+| D2 | 27 | entrada/saída digital |
+| D7 | 26 | entrada/saída digital |
+| D8 | 25 | entrada/saída digital |
+| D9 | 33 | PWM (LEDC, ≈ 1 kHz) |
+| D10 | 32 | PWM (LEDC, ≈ 1 kHz) |
+| A0 | 34 | entrada analógica (ADC1); sem pull-up interno |
+| GND | GND | |
+| 5V do bloco | **3V3** | ver aviso |
+
+> **Atenção:** o ESP32 funciona a 3,3 V e os pinos **não toleram 5 V**. No protótipo, alimenta os blocos de teste pelo pino 3V3 do ESP32, não pelo bloco bateria de 5 V. As saídas dão 3,3 V (no bloco final dão 5 V) e o `analogRead(A0)` dá 0–1023 para 0–3,3 V (no bloco final, 0–5 V).
+
+Para usar outros pinos, muda só a tabela `BOARD_PIN` (evitar os GPIO 0, 2, 5, 12 e 15, que contam no arranque, os 6 a 11, da flash, e o 1 e o 3, da USB).
+
+## Gravar e usar (ESP32)
+
+1. Instalar o [PlatformIO](https://platformio.org/install) (extensão do VS Code ou `pip install platformio`).
+2. Ligar o ESP32 por USB e, nesta pasta: `pio run -e esp32dev -t upload`
+3. Abrir o editor no Chrome ou no Edge (`.../site/programar.html`, no GitHub Pages), escolher ou escrever um programa e carregar em **Enviar para o bloco (USB)**. O browser pergunta qual é a porta.
+4. O programa começa logo a correr e fica guardado: volta a correr sozinho sempre que o bloco é ligado. O texto do `Serial.print` aparece no monitor série do editor.
+
+Ao abrir a porta, o ESP32 pode reiniciar (circuito de reset automático da placa); o site espera por ele.
+
+## Passar para o bloco MCU da criETiva (ATmega328P)
+
+O código está separado em três partes:
+
+| Parte | Ficheiros | Muda com a placa? |
+|---|---|---|
+| Núcleo portátil (máquina virtual, protocolo, gestão do programa) | `src/vm.c`, `src/proto.c`, `src/fw.c` | não |
+| Hardware (pinos, tempo, porta série) | `src/hal.h`, `src/hal_arduino.cpp`, `src/boards/board_*.h` | só a tabela de pinos |
+| Onde fica o programa | `src/store.h`, `src/store_esp32.cpp` (NVS), `src/store_avr.cpp` (flash) | sim |
+
+No ATmega328P os terminais têm o número dos pinos do Arduino Uno, por isso a tabela é a identidade.
+
+1. **1.ª gravação (ICSP):** o chip vem sem bootloader e a 1 MHz. Gravar os fusíveis do Uno (low 0xFF, high 0xDE, extended 0xFD) e um **Optiboot 8 ou mais recente**, com um Arduino Uno a correr o ArduinoISP (ou um PICkit 4/5). O Optiboot 4.4 que vem no Uno **não serve**: não tem a função `do_spm`, que o firmware usa para gravar o programa na flash (o firmware verifica a versão e, sem ela, o site mostra a mensagem «é preciso o Optiboot 8»).
+2. **Firmware:** `pio run -e crietiva_mcu -t upload` (o MCP2221A não tem DTR: carregar no reset do bloco quando o upload começar). O PlatformIO recusa compilar se o firmware passar dos 16 KB.
+3. O resto é igual ao ESP32: o site deteta a placa pelo PING.
+
+O mesmo firmware corre num Arduino Uno com o Optiboot 8, o que permite testar antes de haver PCB.
+
+### Memória do ATmega328P
+
+- Programa do aluno: flash **004000h–005FFFh** (8 KB, 64 páginas de 128 B), como no D2.a. O registo de programa válido (marca, comprimento e CRC, 5 B) fica na EEPROM *(proposta: o D2.a não diz onde fica)*.
+- O firmware tem de caber abaixo de 004000h: ocupa 14,8 KB dos 16 KB. Para ter margem, a zona do programa pode passar para **005E00h–007DFFh** (logo abaixo do Optiboot, que começa em 7E00h), o que deixa 23,5 KB para o firmware. É só mudar `PROG_BASE` em `src/store_avr.cpp` e `board_upload.maximum_size` no `platformio.ini`. **Por decidir.**
+- Limites da máquina virtual no AVR: 48 variáveis globais, 64 células de pilha (argumentos, variáveis locais e contas) e 16 chamadas encadeadas. No ESP32: 255, 255 e 64. O site avisa antes de enviar um programa com globais a mais.
+
+## Diferenças em relação ao simulador do site
+
+- Contas inteiras em 32 bits, com volta (o site usa números de 64 bits do JavaScript e só dá a volta quando guarda numa variável). Só se nota em contas intermédias acima de 2 147 483 647.
+- `float` de 32 bits (no site, 64 bits): as últimas casas decimais podem diferir. O `Serial.print` mostra no máximo 7 casas.
+- Comparações de `unsigned long` acima de 2 147 483 647 (por exemplo, `millis()` depois de 24,8 dias) são feitas com sinal.
+- Velocidade: o site conta ≈ 4 000 instruções por milissegundo; o bloco real é mais rápido ou mais lento conforme a placa. Programas que dependem da velocidade do `loop()` sem `delay()` comportam-se de forma diferente.
+- `Serial.begin(...)` é ignorado: a porta está sempre a 57 600 baud.
+- Durante um `delay()` o bloco continua a ouvir a porta série, por isso o site consegue sempre parar ou substituir o programa.
+- No ESP32: saídas a 3,3 V, `analogRead` de 0 a 3,3 V, PWM a ≈ 1 kHz (no Uno, 490 Hz) e A0 sem pull-up.
+
+## Testes
+
+```sh
+make -C test/host               # firmware compilado para o PC
+node test/run_tests.js          # 29 programas (site vs firmware) + 7 testes do protocolo
+node test/browser_test.js       # editor no Chromium (Playwright) com uma porta série falsa ligada ao firmware
+```
+
+`run_tests.js` corre cada programa no simulador do site e no firmware (com tempo virtual) e compara o texto do monitor série e o erro (mensagem e linha). Os programas estão em `test/programas.js`, incluindo os exemplos do editor.
+
+## Pontos em aberto
+
+1. Testar numa placa ESP32 real (ligar um LED com 220 Ω ao GPIO 26 e enviar o exemplo «Pisca um LED (D7)»).
+2. Zona da flash do programa no ATmega328P (004000h do D2.a ou 005E00h, ver acima).
+3. Confirmar o Optiboot a gravar (versão ≥ 8 com `do_spm`, 16 MHz) e os fusíveis.
+4. As partes do protocolo marcadas como *proposta* em PROTOCOLO.md (CRC, conteúdo do PING, texto fora das tramas, códigos de erro) têm de passar para o D3.a se forem aceites.
