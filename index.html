@@ -215,7 +215,7 @@ const TYPES = {
   tee:{n:'Fio em T',cat:'lig',t:[['',[1,2,3]]],d:'Junta três faces no mesmo ponto. Serve para dividir o circuito em ramos paralelos.'},
   cross:{n:'Fio em cruz',cat:'lig',t:[['',[0,1,2,3]]],d:'Junta as quatro faces no mesmo ponto (nó).'},
   bridge:{n:'Cruzamento',cat:'lig',t:[['horizontal',[1,3]],['vertical',[0,2]]],d:'Dois fios independentes que se cruzam sem se tocarem.'},
-  battery:{n:'Bateria',cat:'ali',dim:[2,1],portLabelSize:15,t:[['−',[[0,0,3]]],['+',[[1,0,1]]]],p:{v:5.038,lim:1},d:'Bloco bateria de 2 × 1 (80 × 40 mm): polo − numa ponta, polo + na outra. Por omissão é o bloco da criETiva: célula Li-Po com conversor boost para 5,04 V e limitação de corrente a 0,494 A. Se a corrente passar o limite, a saída desliga e volta a ligar sozinha ao fim de 0,39 s; se a sobrecarga continuar, repete. Valores de projeto do D2.a, ainda por confirmar em ensaio. A resistência interna é modelada com 0,3 Ω.'},
+  battery:{n:'Bateria',cat:'ali',dim:[2,1],portLabelSize:15,t:[['−',[[0,0,3]]],['+',[[1,0,1]]]],p:{v:5.038,lim:1},d:'Bloco bateria de 2 × 1 (80 × 40 mm): polo − numa ponta, polo + na outra. Bloco da criETiva: célula Li-Po com conversor boost para 5,04 V e limitação de corrente a 0,494 A (sempre ligada). Se a corrente passar o limite, a saída desliga e volta a ligar sozinha ao fim de 0,39 s; se a sobrecarga continuar, repete. Valores de projeto do D2.a, ainda por confirmar em ensaio. A resistência interna é modelada com 0,3 Ω.'},
   mcu:{n:'Microcontrolador',cat:'ali',t:[['GND',[3]],['OUT',[1]]],p:{hz:1},d:'Corre um programa “blink”: liga e desliga a saída OUT (5 V, com 220 Ω em série como os pinos do bloco MCU) à frequência escolhida. A face GND é a referência de 0 V.'},
   mcu2:{n:'Microcontrolador 2×2',cat:'ali',sz:2,t:[['GND',[[0,1,3]]],['5V',[[0,0,3]]],['D10',[[0,0,0]]],['D9',[[1,0,0]]],['D8',[[1,0,1]]],['D7',[[1,1,1]]],['A0',[[1,1,2]]],['D2',[[0,1,2]]]],p:{prog:'peao',v:5},d:'Bloco microcontrolador (ATmega328P a 5 V) do tamanho de 2 × 2 blocos, com 8 ligações (duas por lado): GND e 5V (saída de alimentação) à esquerda, D10 e D9 em cima, D8 e D7 à direita, D2 e A0 em baixo. Cada pino tem 220 Ω em série no bloco (com os cerca de 25 Ω do próprio pino, 245 Ω no total), por isso um curto a 5 V fica abaixo de 21 mA. D9 e D10 têm PWM; A0 é entrada analógica (0 a 1023). Escolhe «Programa do editor» para correr o programa feito em «Programar o MCU», por blocos ou em C. Os outros programas são exemplos fixos; neles D2 tem o pull-up interno ligado, por isso um botão entre D2 e GND lê LOW quando carregado.'},
   mcu3:{n:'Microcontrolador semáforo',cat:'ali',t:[['GND',[3]],['D10 · vermelho',[0]],['D9 · amarelo',[1]],['D8 · verde',[2]]],p:{prog:'peao',v:5},d:'Microcontrolador com três saídas (D10, D9 e D8, como no Arduino Uno) e o botão do peão (D2, com pull-up interno) no próprio bloco. Programa “peão”: verde aceso; ao carregar no botão passa a amarelo 2 s, vermelho 5 s e volta ao verde. Programa “automático”: verde 4 s, amarelo 1,5 s, vermelho 4 s. No modo Testar, carrega no bloco para usar o botão.'},
@@ -239,7 +239,6 @@ const PROPS = {
   resistor:[{k:'r',l:'Resistência',o:[10,47,100,220,330,470,1000,2200,4700,10000,47000,100000,130000,150000,160000,180000,200000,220000,240000,270000].map(v=>[v,si(v,'Ω')])}],
   led:[{k:'color',l:'Cor',o:Object.entries(LEDC).map(([k,v])=>[k,v.n+' ('+num(v.vf,2)+' V)'])}],
   capacitor:[{k:'c',l:'Capacidade',o:[10e-6,100e-6,470e-6,1000e-6,2200e-6].map(v=>[v,si(v,'F')])}],
-  battery:[{k:'v',l:'Tensão',o:[[5.038,'5,04 V (bloco bateria criETiva)'],[3.7,'3,7 V (célula Li-Po sem conversor)'],[9,'9 V (pilha)']]},{k:'lim',l:'Limitação de corrente',o:[[1,'Sim: 0,494 A, rearranque ao fim de 0,39 s'],[0,'Não (fonte genérica)']]}],
   pot:[{k:'r',l:'Resistência total',o:[1000,10000,100000,250000].map(v=>[v,si(v,'Ω')])},{k:'pos',l:'Posição do cursor',range:1,f:v=>Math.round(v*100)+' %'}],
   ldr:[{k:'light',l:'Luz ambiente',range:1,f:v=>luxTxt(v)+' → '+si(ldrR(v),'Ω')}],
   mcu:[{k:'hz',l:'Frequência',o:[[0.5,'0,5 Hz'],[1,'1 Hz'],[2,'2 Hz'],[5,'5 Hz']]}],
@@ -296,7 +295,7 @@ const inGrid = (x,y) => x>=0&&y>=0&&x<GW&&y<GH;
 function mk(type,x,y,rot=0,props){
   const T=TYPES[type];
   const b={id:state.nextId++, type, x, y, rot, flip:false, props:Object.assign({}, T.p||{}, props||{})};
-  if(type==='battery') b.v2=true;
+  if(type==='battery'){ b.v2=true; b.props.v=5.038; b.props.lim=1; }  // bloco bateria: 5 V fixos com limitador (D2.a)
   return b;
 }
 function commit(){ undoS.push(JSON.stringify(state)); if(undoS.length>120) undoS.shift(); redoS=[]; }
@@ -706,7 +705,7 @@ function label(b){
     case 'resistor': case 'pot': return si(p.r,'Ω');
     case 'capacitor': return si(p.c,'F');
     case 'ldr': return luxTxt(p.light);
-    case 'battery': return num(p.v, p.v%1?(p.v*10%1>0.001?2:1):0)+' V'+(p.lim?' · 0,5 A':'');
+    case 'battery': return '5 V · 0,5 A';
     case 'mcu': return num(p.hz, p.hz%1?1:0)+' Hz';
     case 'mcu3': return p.prog==='peao'?'D2':'auto';
     case 'mcu2': return p.prog==='editor' ? 'MCU · programa' : 'MCU · 5 V';
@@ -1144,7 +1143,7 @@ renderStatic();
 let loaded=false;
 try{
   const s=localStorage.getItem('criETiva-bancada-v1');
-  if(s){ const d=JSON.parse(s); if(d&&Array.isArray(d.blocks)&&d.blocks.length){ d.blocks=migrate(d.blocks.filter(b=>TYPES[b.type])); state=d; loaded=true; } }
+  if(s){ const d=JSON.parse(s); if(d&&Array.isArray(d.blocks)&&d.blocks.length){ d.blocks=migrate(d.blocks.filter(b=>TYPES[b.type])); d.blocks.forEach(b=>{ if(b.type==='battery') b.props=Object.assign(b.props||{},{v:5.038,lim:1}); }); state=d; loaded=true; } }
 }catch(e){}
 if(!loaded){ loadExample('led'); undoS=[]; }
 if(new URLSearchParams(location.search).get('prog')==='editor'){
