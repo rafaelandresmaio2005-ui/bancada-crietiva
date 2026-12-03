@@ -20,6 +20,7 @@ RAIZ = os.path.normpath(os.path.join(AQUI, "..", ".."))
 SCRIPT = os.path.join(RAIZ, "firmware", "tools", "verificar_bloco.py")
 FW = os.path.join(AQUI, "host", "fw_host")
 
+sys.dont_write_bytecode = True               # não deixar __pycache__ em tools/
 spec = importlib.util.spec_from_file_location("verificar_bloco", SCRIPT)
 vb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vb)
