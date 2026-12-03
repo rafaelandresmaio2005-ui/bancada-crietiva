@@ -15,7 +15,7 @@ O subconjunto de C é o do simulador do site (`site/mcu/crietiva-c.js`): os mesm
 | Placa | Ambiente PlatformIO | Estado |
 |---|---|---|
 | ESP32 DevKit (ESP32-WROOM-32) | `esp32dev` | Compila no CI (PlatformIO, Arduino-ESP32 4.0): 323 KB de flash e 34 KB de RAM; **ainda não testado numa placa** |
-| Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila no CI (PlatformIO, núcleo Arduino AVR 5.4): 14 118 B de flash (86 % dos 16 KB disponíveis) e 1 034 B de RAM estática; **ainda não testado numa placa** |
+| Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila no CI (PlatformIO, núcleo Arduino AVR 5.4): 14 118 B de flash (59 % dos 24 064 B disponíveis) e 1 034 B de RAM estática; **ainda não testado numa placa** |
 | PC (testes) | `test/host` | 36 testes passam (programas iguais ao site + protocolo) |
 
 ## Ligações no protótipo ESP32 (remapeamento)
@@ -58,16 +58,17 @@ O código está separado em três partes:
 
 No ATmega328P os terminais têm o número dos pinos do Arduino Uno, por isso a tabela é a identidade.
 
-1. **1.ª gravação (ICSP):** o chip vem sem bootloader e a 1 MHz. Gravar os fusíveis do Uno (low 0xFF, high 0xDE, extended 0xFD) e um **Optiboot 8 ou mais recente**, com um Arduino Uno a correr o ArduinoISP (ou um PICkit 4/5). O Optiboot 4.4 que vem no Uno **não serve**: não tem a função `do_spm`, que o firmware usa para gravar o programa na flash (o firmware verifica a versão e, sem ela, o site mostra a mensagem «é preciso o Optiboot 8»).
-2. **Firmware:** `pio run -e crietiva_mcu -t upload` (o MCP2221A não tem DTR: carregar no reset do bloco quando o upload começar). O PlatformIO recusa compilar se o firmware passar dos 16 KB.
+1. **1.ª gravação (ICSP):** o chip vem sem bootloader e a 1 MHz. Gravar os fusíveis do Uno (low 0xFF, high 0xDE, extended 0xFD) e um **Optiboot 8 ou mais recente**, com um Arduino Uno a correr o ArduinoISP (ou um PICkit 4/5). O Optiboot 4.4 que vem no Uno **não serve**: não tem a função `do_spm`, que o firmware usa para gravar o programa na flash.
+   Bits de bloqueio: **0x2F** (o Optiboot fica protegido contra escrita) e não o 0x0F do Uno, que impede o firmware de ler a versão do Optiboot. Se a versão não for ≥ 8 ou não se conseguir ler, o bloco recusa gravar e o site mostra «é preciso o Optiboot 8, com do_spm, e os bits de bloqueio a 0x2F». *(A confirmar na 1.ª gravação.)*
+2. **Firmware:** `pio run -e crietiva_mcu -t upload` (o MCP2221A não tem DTR: carregar no reset do bloco quando o upload começar). O PlatformIO recusa compilar se o firmware passar dos 24 064 B (o início da zona do programa).
 3. O resto é igual ao ESP32: o site deteta a placa pelo PING.
 
 O mesmo firmware corre num Arduino Uno com o Optiboot 8, o que permite testar antes de haver PCB.
 
 ### Memória do ATmega328P
 
-- Programa do aluno: flash **004000h–005FFFh** (8 KB, 64 páginas de 128 B), como no D2.a. O registo de programa válido (marca, comprimento e CRC, 5 B) fica na EEPROM *(proposta: o D2.a não diz onde fica)*.
-- O firmware tem de caber abaixo de 004000h: ocupa 14 118 B dos 16 384 B (sobram 2 266 B). Para ter margem, a zona do programa pode passar para **005E00h–007DFFh** (logo abaixo do Optiboot, que começa em 7E00h), o que deixa 23,5 KB para o firmware. É só mudar `PROG_BASE` em `src/store_avr.cpp` e `board_upload.maximum_size` no `platformio.ini`. **Por decidir.**
+- Programa do aluno: flash **005E00h–007DFFh** (8 KB, 64 páginas de 128 B), logo abaixo do Optiboot (7E00h). Decidido a 3-12-2026; o D2.a tinha 004000h–005FFFh, que só deixava 16 KB para o firmware. O registo de programa válido (marca, comprimento e CRC, 5 B) fica na EEPROM *(proposta: o D2.a não diz onde fica)*.
+- O firmware tem de caber abaixo de 005E00h: ocupa 14 118 B dos 24 064 B (sobram 9 946 B). A zona está definida em `PROG_BASE` (`src/store_avr.cpp`) e o limite em `board_upload.maximum_size` (`platformio.ini`); o compilador verifica que a zona não entra no Optiboot.
 - Limites da máquina virtual no AVR: 48 variáveis globais, 64 células de pilha (argumentos, variáveis locais e contas) e 16 chamadas encadeadas. No ESP32: 255, 255 e 64. O site avisa antes de enviar um programa com globais a mais.
 
 ## Diferenças em relação ao simulador do site
@@ -93,6 +94,6 @@ node test/browser_test.js       # editor no Chromium (Playwright) com uma porta 
 ## Pontos em aberto
 
 1. Testar numa placa ESP32 real (ligar um LED com 220 Ω ao GPIO 26 e enviar o exemplo «Pisca um LED (D7)»).
-2. Zona da flash do programa no ATmega328P (004000h do D2.a ou 005E00h, ver acima).
-3. Confirmar o Optiboot a gravar (versão ≥ 8 com `do_spm`, 16 MHz) e os fusíveis.
+2. Passar para o D3.a a nova zona do programa (005E00h–007DFFh) em vez da do D2.a (004000h–005FFFh).
+3. Confirmar o Optiboot a gravar (versão ≥ 8 com `do_spm`, 16 MHz), os fusíveis e os bits de bloqueio (0x2F).
 4. As partes do protocolo marcadas como *proposta* em PROTOCOLO.md (CRC, conteúdo do PING, texto fora das tramas, códigos de erro) têm de passar para o D3.a se forem aceites.

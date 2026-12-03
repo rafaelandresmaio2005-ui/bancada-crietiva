@@ -4,7 +4,7 @@
  * programa completo ser verificado. Se a transferência falhar a meio, no arranque seguinte não há
  * programa válido (ou continua o anterior, conforme a placa) e o bloco não corre lixo.
  *
- * Implementações: store_esp32.cpp (NVS), store_avr.cpp (flash 004000h–005FFFh via Optiboot),
+ * Implementações: store_esp32.cpp (NVS), store_avr.cpp (flash 005E00h–007DFFh via Optiboot),
  * test/host/hal_host.c (memória).
  */
 #ifndef CRIETIVA_STORE_H

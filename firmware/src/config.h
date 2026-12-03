@@ -6,7 +6,7 @@
 #define FW_VERSION_MINOR 1
 
 #define PROTO_VERSION 1
-#define PROG_MAX 8192            /* 8 KB de programa (D2.a: flash 004000h–005FFFh no ATmega328P) */
+#define PROG_MAX 8192            /* 8 KB de programa (no ATmega328P: flash 005E00h–007DFFh) */
 #define SERIAL_BAUD 57600        /* D2.a: 57 600 baud 8N1 */
 
 #if defined(__AVR__)

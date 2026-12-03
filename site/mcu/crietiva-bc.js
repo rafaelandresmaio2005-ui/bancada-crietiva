@@ -17,7 +17,7 @@
 
   const VERSION = 1;
   const HEADER = 12;
-  const MAX_SIZE = 8192;        // 8 KB de programa (D2.a: flash 004000h–005FFFh)
+  const MAX_SIZE = 8192;        // 8 KB de programa (no ATmega328P: flash 005E00h–007DFFh)
 
   const OP = {
     NOP: 0x00, PUSH8: 0x01, PUSH16: 0x02, PUSH32: 0x03, POP: 0x04, DUP: 0x05,
