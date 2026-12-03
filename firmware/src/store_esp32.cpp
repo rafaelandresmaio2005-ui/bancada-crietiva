@@ -28,8 +28,10 @@ bool store_flush(void) { return true; }
 
 bool store_commit(uint16_t len, uint16_t crc) {
   if (!prefs.begin(NS, false)) return false;
-  prefs.remove("len");                     /* invalida primeiro: se faltar a energia a meio, não fica lixo válido */
-  prefs.remove("prog");                    /* liberta espaço antes de gravar o novo */
+  /* isKey() antes do remove(): apagar uma chave que não existe (na 1.ª gravação) faz o núcleo escrever
+   * um erro na porta série, que é a mesma do protocolo, e o texto ia parar ao monitor do site */
+  if (prefs.isKey("len")) prefs.remove("len");    /* invalida primeiro: se faltar a energia a meio, não fica lixo válido */
+  if (prefs.isKey("prog")) prefs.remove("prog");  /* liberta espaço antes de gravar o novo */
   bool ok = prefs.putBytes("prog", prog, len) == len;
   ok = ok && prefs.putUShort("crc", crc) == 2;
   ok = ok && prefs.putUShort("len", len) == 2;

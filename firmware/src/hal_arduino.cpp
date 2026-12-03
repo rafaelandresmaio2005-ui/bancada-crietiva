@@ -2,6 +2,9 @@
  * A tradução dos terminais lógicos para pinos físicos está em boards/board_*.h.
  */
 #include <Arduino.h>
+#if defined(ESP32)
+#include <esp_log.h>
+#endif
 #include "hal.h"
 #include "vm.h"
 #include "config.h"
@@ -12,6 +15,11 @@ const char cet_hal_board_name[] = BOARD_NAME;
 
 void cet_hal_init(void) {
   Serial.begin(SERIAL_BAUD);
+#if defined(ESP32)
+  /* a porta série é a do protocolo: os avisos do ESP-IDF apareciam no monitor do site como texto do
+   * programa (os do núcleo Arduino já estão desligados com CORE_DEBUG_LEVEL=0, no platformio.ini) */
+  esp_log_level_set("*", ESP_LOG_NONE);
+#endif
   /* ESP32: o ADC fica com os valores por omissão do núcleo Arduino (12 bits, atenuação de 11 dB) */
   for (uint8_t i = 0; i < VM_NPINS; i++) pinMode(BOARD_PIN[i], INPUT);
 }

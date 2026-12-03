@@ -9,6 +9,7 @@ Uso:
 O programa de teste só escreve texto no monitor série (não mexe em pinos) e fica guardado no
 bloco até o site enviar outro. Precisa do pyserial (vem com o PlatformIO).
 """
+import re
 import struct
 import sys
 import time
@@ -43,6 +44,9 @@ PROGRAMA = bytes.fromhex(
 TEXTO = "criETiva: programa de teste a correr\npassou 1 s\npassou 2 s\npassou 3 s\n"
 
 PING, LOAD, RUN, ERRO, HELLO = 0x01, 0x03, 0x04, 0x90, 0x92
+# avisos do sistema na porta série (núcleo Arduino-ESP32: "[E][Preferences.cpp:96] ...";
+# ESP-IDF: "E (1234) nvs: ..."): no site, aparecem no monitor como se fossem texto do programa
+AVISO = re.compile(r"\[[EWID]\]\[[^\]]+:\d+\]|(^|m)[EWI] \(\d+\) [^:]+:")
 ESTADO = {0: "sem programa", 1: "a correr", 2: "parado", 3: "parado por erro"}
 
 
@@ -68,6 +72,7 @@ class Bloco:
         s.open()
         self.s, self.buf, self.texto, self.eventos = s, bytearray(), bytearray(), []
         self.linhas = []               # (instante, linha de texto) para medir o delay()
+        self.avisos = []               # linhas com avisos do sistema (não deviam aparecer)
 
     def _ler(self):
         b = self.s.read(256)
@@ -100,7 +105,10 @@ class Bloco:
         self.texto += b
         while b"\n" in self.texto:
             i = self.texto.index(b"\n")
-            self.linhas.append((time.monotonic(), self.texto[:i].decode("utf-8", "replace")))
+            linha = self.texto[:i].decode("utf-8", "replace")
+            self.linhas.append((time.monotonic(), linha))
+            if AVISO.search(linha):
+                self.avisos.append(linha.strip())
             del self.texto[:i + 1]
 
     def esperar(self, cmd, t):
@@ -201,6 +209,10 @@ def main():
             if i["estado"] != "a correr" or i["programa"] != len(PROGRAMA):
                 falhas.append("o PING final devia dizer «a correr» e %d B" % len(PROGRAMA))
 
+    b.esperar(-1, 0.2)
+    if b.avisos:
+        falhas.append("o bloco escreveu avisos do sistema na porta série (no site aparecem no monitor):\n    "
+                      + "\n    ".join(b.avisos))
     print("RESULTADO: " + ("OK" if not falhas else "FALHOU\n  " + "\n  ".join(falhas)))
     return 0 if not falhas else 1
 

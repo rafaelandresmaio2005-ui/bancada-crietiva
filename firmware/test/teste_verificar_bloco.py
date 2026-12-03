@@ -42,6 +42,16 @@ else:
     print("FALHA o programa de teste do script já não é o que o editor gera; PROGRAMA devia ser:")
     print(json.dumps(gerado))
 
+avisos = ["[E][Preferences.cpp:96] remove(): nvs_erase_key fail: len NOT_FOUND",
+          "[  1234][E][Preferences.cpp:50] begin(): nvs_open failed: NOT_FOUND",
+          "\x1b[0;31mE (1234) nvs: nvs_open failed\x1b[0m"]
+normais = ["passou 1 s", "criETiva: programa de teste a correr", "[E] [x] E (1) y", "valor (12) : 3"]
+if all(vb.AVISO.search(a) for a in avisos) and not any(vb.AVISO.search(t) for t in normais):
+    print("ok   deteção dos avisos do sistema (Arduino-ESP32 e ESP-IDF)")
+else:
+    falhas += 1
+    print("FALHA deteção dos avisos do sistema")
+
 m, s = os.openpty()
 tty.setraw(m)
 tty.setraw(s)
