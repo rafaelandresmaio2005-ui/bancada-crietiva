@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programar o bloco MCU — criETiva | Puzzle Circuits</title>
+<meta name="description" content="Editor do bloco microcontrolador Puzzle Circuits: programação por blocos (Kit 3) e em C (Kit 4), com placa de teste e ligação à Bancada criETiva.">
+<link rel="stylesheet" href="mcu/editor.css">
+</head>
+<body>
+<header class="ed-top">
+  <a class="brand" href="index.html"><i><b></b><b></b><b></b><b></b></i><span>cri<u>E</u><u>T</u>iva</span></a>
+  <span class="ed-title">Programar o bloco MCU</span>
+  <nav>
+    <a href="index.html#prog">Site</a>
+    <a href="../index.html" target="bancada-criETiva">Bancada</a>
+  </nav>
+</header>
+
+<main class="ed">
+  <section class="ed-left" aria-label="Programa">
+    <div class="ed-bar">
+      <div class="tabs" role="tablist" aria-label="Forma de programar">
+        <button role="tab" id="tab-blocos" aria-selected="true" aria-controls="blockly">Blocos <small>Kit 3</small></button>
+        <button role="tab" id="tab-c" aria-selected="false" aria-controls="code-wrap">Código C <small>Kit 4</small></button>
+      </div>
+      <span class="sp"></span>
+      <select id="exemplos" aria-label="Exemplos"><option value="">Exemplos…</option></select>
+      <button class="btn" id="b-novo" title="Começar um programa vazio">Novo</button>
+      <button class="btn" id="b-guardar" title="Guardar o programa num ficheiro">Guardar</button>
+      <label class="btn" for="f-abrir" title="Abrir um ficheiro .c, .ino ou .json">Abrir…</label>
+      <input type="file" id="f-abrir" accept=".c,.ino,.txt,.json,application/json,text/plain" hidden>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div class="ed-area">
+      <div id="blockly" role="tabpanel" aria-labelledby="tab-blocos"></div>
+      <div id="code-wrap" role="tabpanel" aria-labelledby="tab-c" hidden>
+        <div id="gutter" aria-hidden="true"></div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código C do programa"></textarea>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+  </section>
+
+  <aside class="ed-right" aria-label="Testar o programa">
+    <div class="run">
+      <button class="btn primary" id="b-correr" title="Compilar e correr na placa de teste (Ctrl+Enter)">▶ Correr</button>
+      <button class="btn" id="b-parar" disabled>■ Parar</button>
+      <span class="estado" id="estado">Parado</span>
+    </div>
+
+    <div class="placa">
+      <div class="placa-head"><strong>Placa de teste</strong><span>cada saída com um LED e 220 Ω para GND</span></div>
+      <div class="pinos" id="pinos"></div>
+    </div>
+
+    <div class="serie">
+      <div class="serie-head"><strong>Monitor série</strong><button class="btn small" id="b-limpar">Limpar</button></div>
+      <pre id="serial" aria-live="off"></pre>
+    </div>
+
+    <div class="enviar">
+      <button class="btn" id="b-bancada" title="Guarda o programa e abre a Bancada com o bloco MCU 2×2 a corrê-lo">Correr na Bancada ↗</button>
+      <button class="btn" id="b-usb" disabled>Enviar para o bloco (USB)</button>
+      <p class="hint" id="usb-info"></p>
+    </div>
+  </aside>
+</main>
+
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/msg/pt.js"></script>
+<script src="mcu/crietiva-c.js"></script>
+<script src="mcu/blocos.js"></script>
+<script src="mcu/editor.js"></script>
+</body>
+</html>

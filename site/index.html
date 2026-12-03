@@ -16,6 +16,7 @@
     <a href="#blocks" data-i="nav.blocks">Os blocos</a>
     <a href="#circuits" data-i="nav.circuits">Circuitos</a>
     <a href="#prog" data-i="nav.prog">Programar</a>
+    <a href="#try" data-i="nav.try">Experimentar</a>
     <a href="#progress" data-i="nav.progress">Progresso</a>
     <a href="#team" data-i="nav.team">Equipa</a>
     <a href="#contact" data-i="nav.contact">Contacto</a>
@@ -91,7 +92,7 @@
 </div></section>
 
 <section id="prog" class="alt"><div class="wrap two" style="align-items:center">
-  <div class="codebox" aria-hidden="true"><div class="cb"><span>quando</span> ▶ iniciado</div><div class="cb y"><span>repetir</span> sempre</div><div class="cb r">ligar LED D7</div><div class="cb r">esperar 1 s</div><div class="cb r">desligar LED D7</div><div class="cb r">esperar 1 s</div><pre class="mono">void loop() {
+  <div class="codebox" aria-hidden="true"><div class="cb"><span>quando</span> o bloco liga</div><div class="cb"><span>repetir</span> para sempre</div><div class="cb r in">pôr D7 a ligado</div><div class="cb y in">esperar 1000 milissegundos</div><div class="cb r in">pôr D7 a desligado</div><div class="cb y in">esperar 1000 milissegundos</div><pre class="mono">void loop() {
   digitalWrite(7, HIGH);
   delay(1000);
   digitalWrite(7, LOW);
@@ -100,26 +101,47 @@
   <div>
     <div class="eyebrow">05</div>
     <h2 data-i="prog.h">Aprender a programar</h2>
-    <p class="sub" data-i="prog.p">No Kit 3 programa-se por blocos: arrasta, encaixa e vê o circuito a funcionar. Por trás, o editor mostra o código C que os blocos geram. No Kit 4 escreve-se o código diretamente em C. Tudo corre no browser e envia o programa para o bloco microcontrolador por USB.</p>
-    <p class="mono" style="color:var(--muted);font-size:.9rem" data-i="prog.soon">Em desenvolvimento: editor de blocos online.</p>
+    <p class="sub" data-i="prog.p">No Kit 3 programa-se por blocos: arrasta, encaixa e vê o circuito a funcionar. Por trás, o editor mostra o código C que os blocos geram. No Kit 4 escreve-se o código diretamente em C. Tudo corre no browser: o programa já pode ser testado na placa de teste e na Bancada, e o envio para o bloco microcontrolador por USB chega com o firmware.</p>
+    <div class="cta"><a class="btn primary" href="programar.html" data-i="prog.cta">Abrir o editor</a></div>
   </div>
 </div></section>
 
-<section id="progress"><div class="wrap">
+<section id="try"><div class="wrap">
   <div class="eyebrow">06</div>
+  <h2 data-i="try.h">Experimentar online</h2>
+  <p class="sub" data-i="try.sub">Antes de ter o kit na mão, dá para montar os circuitos e testar os programas no browser de um computador, sem instalar nada.</p>
+  <div class="tools">
+    <a class="tool" href="../index.html" target="bancada-criETiva">
+      <div class="tool-ico t-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h3 data-i="try.b.h">Bancada criETiva</h3>
+      <p data-i="try.b.p">Simulador de circuitos com os blocos do kit: arrasta, encaixa e vê as tensões, as correntes e os LED a acender. Inclui o bloco bateria com limitação de corrente e o bloco microcontrolador.</p>
+      <span class="go" data-i="try.b.go">Abrir a Bancada →</span>
+    </a>
+    <a class="tool" href="programar.html">
+      <div class="tool-ico t-p" aria-hidden="true"><b></b><b></b><b></b></div>
+      <h3 data-i="try.p.h">Programar o bloco MCU</h3>
+      <p data-i="try.p.p">Editor por blocos (Kit 3) e em C (Kit 4), com placa de teste e monitor série. O programa corre também no microcontrolador da Bancada, ligado ao circuito que montaste.</p>
+      <span class="go" data-i="try.p.go">Abrir o editor →</span>
+    </a>
+  </div>
+  <p class="note" data-i="try.note">Os simuladores usam os valores de projeto do kit (por exemplo, 220 Ω em série nos pinos do microcontrolador e limite de 0,494 A na bateria), que ainda vão ser confirmados nos ensaios. O envio do programa para o bloco real por USB fica disponível quando o firmware estiver pronto.</p>
+</div></section>
+
+<section id="progress" class="alt"><div class="wrap">
+  <div class="eyebrow">07</div>
   <h2 data-i="progress.h">Em que ponto estamos</h2>
   <p class="sub" data-i="progress.sub">O projeto decorre ao longo do ano letivo 2026/27. Esta página é atualizada a cada etapa.</p>
   <ol class="timeline">
     <li class="done"><span class="d">18-09-2026</span><div><h3 data-i="tl.1h">Arranque</h3><p data-i="tl.1p">Criação da empresa e escolha do produto: kits didáticos de eletrónica.</p></div></li>
     <li class="done"><span class="d">13–16-10-2026</span><div><h3 data-i="tl.2h">Proposta</h3><p data-i="tl.2p">Estudo da concorrência, portefólio de produtos, planeamento e riscos.</p></div></li>
     <li class="done"><span class="d">10–13-11-2026</span><div><h3 data-i="tl.3h">Especificações</h3><p data-i="tl.3p">Requisitos, arquitetura dos blocos, bloco bateria, bloco microcontrolador, plano de ensaios e lista de material.</p></div></li>
-    <li class="now"><span class="d">12-2026</span><div><h3 data-i="tl.4h">Projeto e primeiros protótipos</h3><p data-i="tl.4p">Placas de circuito impresso dos blocos bateria e microcontrolador, teste dos conectores magnéticos, caixas impressas em 3D, simulações 3D dos circuitos.</p></div></li>
-    <li><span class="d" data-i="tl.5d">2.º semestre</span><div><h3 data-i="tl.5h">Firmware, editor e ensaios</h3><p data-i="tl.5p">Firmware do microcontrolador, editor de blocos no site, ensaios dos blocos e testes com turmas em escolas.</p></div></li>
+    <li class="now"><span class="d">12-2026</span><div><h3 data-i="tl.4h">Projeto e primeiros protótipos</h3><p data-i="tl.4p">Placas de circuito impresso dos blocos bateria e microcontrolador, teste dos conectores magnéticos, caixas impressas em 3D, simulador de circuitos e editor de programas online.</p></div></li>
+    <li><span class="d" data-i="tl.5d">2.º semestre</span><div><h3 data-i="tl.5h">Firmware, editor e ensaios</h3><p data-i="tl.5p">Firmware do microcontrolador, envio dos programas do editor para o bloco real, ensaios dos blocos e testes com turmas em escolas.</p></div></li>
   </ol>
 </div></section>
 
-<section id="team" class="alt"><div class="wrap">
-  <div class="eyebrow">07</div>
+<section id="team"><div class="wrap">
+  <div class="eyebrow">08</div>
   <h2 data-i="team.h">A equipa</h2>
   <p class="sub" data-i="team.p">A criETiva é a empresa da turma TP2 da unidade curricular Projeto em Engenharia Eletrotécnica (DETI, Universidade de Aveiro), orientada pelo Prof. Paulo P. Monteiro.</p>
   <div class="team">
@@ -130,9 +152,9 @@
   </div>
 </div></section>
 
-<section id="contact"><div class="wrap two">
+<section id="contact" class="alt"><div class="wrap two">
   <div>
-    <div class="eyebrow">08</div>
+    <div class="eyebrow">09</div>
     <h2 data-i="contact.h">Contacto</h2>
     <p class="sub" data-i="contact.p">É professor ou representa uma escola e gostava de testar os kits com uma turma? Fale connosco.</p>
   </div>

@@ -133,3 +133,22 @@ footer a{color:var(--yellow)}
   .timeline li{grid-template-columns:1fr;gap:2px}
 }
 .t-mcu{grid-row:span 2;aspect-ratio:1}
+
+/* Experimentar online */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:30px}
+.tool{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(15,27,51,.5)}
+.tool h3{margin:.6em 0 .3em;font-size:1.2rem}
+.tool p{margin:0 0 14px;color:var(--muted);font-size:.97rem}
+.tool .go{font-weight:700;color:var(--copper)}
+.tool-ico{width:56px;height:56px;border-radius:12px;background:var(--dark);display:grid;gap:4px;padding:8px}
+.tool-ico.t-b{grid-template-columns:1fr 1fr}
+.tool-ico.t-b i{border-radius:4px;background:#3f6b57}
+.tool-ico.t-b i:nth-child(1){background:var(--red)}.tool-ico.t-b i:nth-child(4){background:var(--yellow)}
+.tool-ico.t-p{align-content:center}
+.tool-ico.t-p b{height:9px;border-radius:5px;background:var(--yellow)}
+.tool-ico.t-p b:nth-child(2){background:var(--red);margin-left:8px}
+.tool-ico.t-p b:nth-child(3){background:var(--red);margin-left:8px;width:70%}
+.note{margin-top:22px;font-size:.88rem;color:var(--muted);max-width:52em}
+.codebox .cb.in{margin-left:18px}
+.codebox .cb.y{margin-left:18px}
