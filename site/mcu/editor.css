@@ -16,17 +16,17 @@ a{color:var(--copper)}
 .btn.armed{background:var(--red);border-color:var(--red);color:#fff}
 select{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
 
-/* cabeçalho */
-.ed-top{display:flex;align-items:center;gap:18px;padding:0 18px;height:54px;background:var(--green);color:#fff;flex:none}
-.brand{font-weight:800;letter-spacing:-.02em;font-size:1.25rem;color:#111;text-decoration:none;display:flex;align-items:center;gap:9px}
-.brand i{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;width:20px;height:20px}
-.brand i b{background:var(--yellow);border-radius:3px}
-.brand i b:nth-child(2){background:#fff}.brand i b:nth-child(3){background:var(--ink)}.brand i b:nth-child(4){background:#fff;opacity:.45}
-.brand u{text-decoration:none;color:var(--yellow)}
-.ed-title{font-weight:600}
-.ed-top nav{margin-left:auto;display:flex;gap:16px}
-.ed-top nav a{color:#fff;text-decoration:none;font-weight:500}
-.ed-top nav a:hover{color:var(--yellow)}
+/* cabeçalho (mesma marca e cores do site: verde-PCB, amarelo, Space Grotesk) */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/space-grotesk-700.woff2) format("woff2")}
+.ed-top{display:flex;align-items:center;gap:18px;padding:0 18px;height:56px;background:#0E3B2E;color:#fff;flex:none}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font:700 1.3rem/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em}
+.brand .mark{width:22px;height:22px}
+.brand b{color:#F2C230}
+.ed-title{padding-left:18px;border-left:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.82);font-weight:600}
+.ed-top nav{margin-left:auto;display:flex;gap:6px}
+.ed-top nav a{padding:6px 10px;border-radius:8px;color:#fff;text-decoration:none;font-weight:500}
+.ed-top nav a:hover{background:rgba(255,255,255,.1);color:#F2C230}
+.ed-top a:focus-visible{outline:3px solid #F2C230;outline-offset:2px}
 
 /* layout */
 .ed{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
