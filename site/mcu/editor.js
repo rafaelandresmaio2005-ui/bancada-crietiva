@@ -228,10 +228,67 @@
     window.open('../index.html?prog=editor', 'bancada-criETiva');
   };
 
-  /* ---------------- USB (Web Serial) ---------------- */
-  $('usb-info').textContent = ('serial' in navigator)
-    ? 'O envio para o bloco real fica ativo quando o firmware do bloco MCU (interpretador e protocolo IF-08) estiver pronto. Este browser já suporta Web Serial.'
-    : 'O envio para o bloco real vai precisar do Chrome ou do Edge num computador (Web Serial) e do firmware do bloco, que ainda está a ser feito.';
+  /* ---------------- USB (Web Serial): enviar para o bloco real ---------------- */
+  // O programa é compilado para bytecode (mcu/crietiva-bc.js) e enviado pelo protocolo IF-08 (mcu/usb.js).
+  // O firmware do bloco está em firmware/ no repositório.
+  const bUsb = $('b-usb'), usbInfo = $('usb-info');
+  let usb = null, usbMsg = null;
+  const usbSuportado = () => !!(window.CrietivaUSB && window.CrietivaBC && CrietivaUSB.suportado());
+  function usbMostrar() {
+    if (!usbSuportado()) {
+      bUsb.disabled = true;
+      usbInfo.textContent = 'Para enviar para o bloco é preciso o Chrome ou o Edge num computador (Web Serial).';
+      return;
+    }
+    bUsb.disabled = !!(usb && usb.ocupado);
+    let h;
+    if (!usb || !usb.ligado) h = 'Liga o bloco ao computador por USB e carrega em «Enviar para o bloco». O browser pergunta qual é a porta.';
+    else {
+      const i = usb.info;
+      h = 'Ligado a <strong>' + esc(i.nome) + '</strong> · firmware ' + esc(i.firmware) + ' · ' + esc(i.estadoTxt) +
+        ' <button class="btn small" id="usb-parar" type="button">Parar o bloco</button> <button class="btn small" id="usb-desligar" type="button">Desligar</button>';
+    }
+    if (usbMsg) h += '<br><span' + (usbMsg.erro ? ' style="color:#c0392b"' : '') + '>' + esc(usbMsg.txt) + '</span>';
+    usbInfo.innerHTML = h;
+    if ($('usb-parar')) $('usb-parar').onclick = () => usb.parar().then(() => mensagemUsb('Programa parado no bloco. Envia-o outra vez para voltar a correr.')).catch(e => mensagemUsb('Não foi possível parar: ' + e.message, true));
+    if ($('usb-desligar')) $('usb-desligar').onclick = () => usb.desligar().then(() => mensagemUsb(null));
+  }
+  function mensagemUsb(txt, erro) { usbMsg = txt ? { txt, erro: !!erro } : null; usbMostrar(); }
+  bUsb.onclick = async () => {
+    if (!usbSuportado()) return;
+    if (modo === 'blocos') regenerar();
+    if (!compilar()) { mensagemUsb('O programa tem um erro: vê a mensagem por baixo do programa.', true); return; }
+    let bc;
+    try { bc = CrietivaBC.compile(fonte()); } catch (e) { mensagemUsb(e.message, true); return; }
+    try {
+      if (!usb) {
+        usb = new CrietivaUSB({
+          onTexto: escreverSerie,
+          onEstado: usbMostrar,
+          onErro: e => {
+            compilacao = { ok: false, msg: 'Erro no bloco: ' + e.msg }; erroLinha = e.line || 0;
+            if (erroLinha && modo === 'c') mostrarSeparador('c');
+            linhas(); mostrarMsgs();
+            escreverSerie('\n[erro no bloco] ' + e.msg + '\n');
+            mensagemUsb('O programa parou no bloco: ' + e.msg, true);
+          }
+        });
+      }
+      if (!usb.ligado) {
+        mensagemUsb('A ligar ao bloco…');
+        const i = await usb.ligar();
+        escreverSerie('\n[bloco ligado: ' + i.nome + ', firmware ' + i.firmware + ']\n');
+      }
+      mensagemUsb('A enviar para o bloco…');
+      escreverSerie('\n[a enviar «' + nome + '» para o bloco]\n');
+      await usb.enviar(bc, p => mensagemUsb('A enviar para o bloco… ' + Math.round(p * 100) + ' %'));
+      mensagemUsb('Enviado (' + bc.length + ' bytes). O bloco já está a correr o programa e guarda-o mesmo depois de desligado.');
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') mensagemUsb('Não foi escolhida nenhuma porta.', true);
+      else mensagemUsb('Não foi possível enviar: ' + (e && e.message ? e.message : e), true);
+    }
+  };
+  usbMostrar();
 
   /* ---------------- Exemplos, novo, ficheiros ---------------- */
   const sel = $('exemplos');
@@ -304,5 +361,5 @@
   mostrarSeparador(modo === 'c' ? 'c' : 'blocos');
   desenharPlaca();
   window.addEventListener('resize', () => Blockly.svgResize(ws));
-  window.CrietivaEditor = { ws, fonte, correr, parar, get vm() { return vm; }, io, get modo() { return modo; } };
+  window.CrietivaEditor = { ws, fonte, correr, parar, get vm() { return vm; }, io, get modo() { return modo; }, get usb() { return usb; } };
 })();

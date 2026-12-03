@@ -458,7 +458,7 @@ function __fmt(v,t,base){ if(t==='str') return v; if(t==='f') return Number(v).t
       if (!PINS.includes(p)) throw new RT('o pino ' + p + ' não existe no bloco MCU (terminais: D2, D7, D8, D9, D10 e A0)');
       return p;
     };
-    let seed = 12345;
+    let seed = 12345;   // gerador congruente com aritmética de 32 bits (Math.imul), igual ao do firmware
     const snap = p => { const q = vm.pins[p]; return q.mode + ':' + q.level + ':' + q.duty; };
     const changed = (p, before) => { if (snap(p) !== before) vm.dirty = true; };
     const api = {
@@ -484,7 +484,7 @@ function __fmt(v,t,base){ if(t==='str') return v; if(t==='f') return Number(v).t
       millis() { return Math.floor(vm.t * 1000) >>> 0; },
       micros() { return Math.floor(vm.t * 1e6) >>> 0; },
       map(x, a, b, c, d) { if (b === a) throw new RT('map com intervalo de entrada vazio'); return Math.trunc((x - a) * (d - c) / (b - a)) + c; },
-      random(a, b) { if (b === undefined) { b = a; a = 0; } seed = (seed * 1103515245 + 12345) & 0x7fffffff; return b <= a ? a : a + seed % (b - a); },
+      random(a, b) { if (b === undefined) { b = a; a = 0; } a = Math.trunc(a); b = Math.trunc(b); seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return b <= a ? a : a + seed % (b - a); },
       randomSeed(s) { seed = Math.trunc(s) & 0x7fffffff; return 0; },
       print(txt) { if (io.print) io.print(txt); return 0; }
     };
@@ -523,5 +523,8 @@ return { setup: f_setup, loop: f_loop, line: () => __ln };`);
     return vm;
   }
 
-  root.CrietivaC = { compile, createVM, CError, PINS, PWM, MODE, PIN_NAME };
+  // Árvore sintática (usada pelo compilador de bytecode, mcu/crietiva-bc.js)
+  function parseSrc(src) { return parse(lex(src).toks); }
+
+  root.CrietivaC = { compile, createVM, parseSrc, CError, PINS, PWM, MODE, PIN_NAME, TYPES, CONSTS, BUILTINS };
 })(typeof window !== 'undefined' ? window : globalThis);

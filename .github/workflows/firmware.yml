@@ -1,0 +1,40 @@
+# criETiva — testes e compilação do firmware do bloco MCU
+name: Firmware do bloco MCU
+
+on:
+  pull_request:
+    paths: ['firmware/**', 'site/mcu/**', '.github/workflows/firmware.yml']
+  push:
+    branches: [main]
+    paths: ['firmware/**', 'site/mcu/**', '.github/workflows/firmware.yml']
+
+jobs:
+  testes:
+    name: Testes (site vs firmware, protocolo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: make -C firmware/test/host
+      - run: node firmware/test/run_tests.js
+
+  compilar:
+    name: Compilar (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [esp32dev, crietiva_mcu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.env }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - run: pio run -d firmware -e ${{ matrix.env }}
