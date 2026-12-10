@@ -5,9 +5,10 @@ Parte do que aqui está já vinha do D2.a v1.0 (trama, comandos, 57 600 baud, 64
 
 ## 1. Ligação física
 
-- USB → UART: CP2102/CH340 no ESP32 DevKit; MCP2221A no bloco MCU da criETiva.
+- USB → UART: CP2102/CH340 no ESP32 DevKit; MCP2221A no bloco MCU da criETiva; ATmega16U2 (Uno R3) ou CH340/FT232RL (Nano e cópias) num Arduino Uno ou Nano normal.
 - **57 600 baud, 8N1**, sem controlo de fluxo. O site usa a Web Serial API (Chrome/Edge, HTTPS).
 - O site põe DTR e RTS inativos ao abrir a porta (no ESP32 DevKit isso evita o modo de gravação). O ESP32 pode reiniciar ao abrir a porta: o site repete o PING durante cerca de 3 s.
+- O Arduino Uno e o Nano reiniciam quando a porta abre (o DTR liga ao RESET por um condensador) e o bootloader fica com a porta até cerca de 1 s. Os PING que lhe chegam não são comandos do STK500, por isso o bootloader passa ao firmware e a repetição de 3 s chega *(visto no código do bootloader; a confirmar numa placa)*.
 
 ## 2. Trama
 
@@ -54,8 +55,8 @@ Conteúdo do PONG/HELLO *(proposta)*:
 | 2–3 | versão do firmware (maior, menor) |
 | 4 | versão do bytecode aceite (1) |
 | 5 | estado do programa: 0 sem programa, 1 a correr, 2 parado, 3 parado por erro |
-| 6 | placa: 1 ESP32 DevKit, 2 bloco MCU criETiva, 99 PC (testes) |
-| 7–8 | tamanho máximo do programa (8192) |
+| 6 | placa: 1 ESP32 DevKit, 2 bloco MCU criETiva, 3 Arduino Uno/Nano normal (programa na EEPROM), 99 PC (testes) |
+| 7–8 | tamanho máximo do programa (8192; 1016 no Arduino Uno/Nano normal) |
 | 9–10 | tamanho do programa carregado |
 | 11–15 | último erro: código, linha (2 B), argumento (2 B) |
 | 16–18 | limites da máquina: variáveis globais, células da pilha, chamadas encadeadas |
@@ -69,10 +70,10 @@ Conteúdo do PONG/HELLO *(proposta)*:
 | 1 | comando desconhecido |
 | 2 | LEN errado |
 | 3 | LOAD/RUN fora de ordem |
-| 4 | programa maior do que 8 KB |
+| 4 | programa maior do que o máximo do PONG (8 KB; 1016 B no Arduino Uno/Nano normal) |
 | 5 | CRC errado (trama ou programa) |
 | 6 | programa inválido (cabeçalho, versão ou limites) |
-| 7 | não foi possível gravar (no ATmega328P: Optiboot sem `do_spm`) |
+| 7 | não foi possível gravar (no bloco MCU: Optiboot sem `do_spm`; no Arduino Uno/Nano normal: a EEPROM não ficou com o valor escrito) |
 | 8 | não há programa guardado |
 
 ## 6. Erros em execução (mensagem 0x90)
