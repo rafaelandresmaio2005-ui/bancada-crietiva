@@ -19,6 +19,10 @@ jobs:
           node-version: 20
       - run: make -C firmware/test/host
       - run: node firmware/test/run_tests.js
+      - name: Programa na EEPROM (Arduino Uno/Nano)
+        run: |
+          make -C firmware/test/host STORE=eeprom
+          node firmware/test/run_tests.js eeprom
 
   compilar:
     name: Compilar (${{ matrix.env }})
@@ -26,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [esp32dev, crietiva_mcu]
+        env: [esp32dev, crietiva_mcu, uno]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,3 +42,31 @@ jobs:
           key: pio-${{ matrix.env }}-${{ hashFiles('firmware/platformio.ini') }}
       - run: pip install platformio
       - run: pio run -d firmware -e ${{ matrix.env }}
+
+  # O mesmo que abrir firmware/firmware.ino no Arduino IDE e carregar em «Verificar».
+  arduino-ide:
+    name: Arduino IDE (${{ matrix.fqbn }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fqbn: ['arduino:avr:uno', 'arduino:avr:nano:cpu=atmega328old']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          sketch-paths: |
+            - firmware
+
+  # O binário AVR do Arduino Uno a correr no simavr, com os exemplos do editor do site.
+  simulador:
+    name: Arduino Uno no simulador (simavr)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr arduino-core-avr libsimavr-dev
+      - run: node firmware/test/avr/teste_uno.js

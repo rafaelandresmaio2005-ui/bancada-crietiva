@@ -13,9 +13,11 @@
  * (fusível alto 0xDE), e bits de bloqueio que deixem a aplicação ler a secção de arranque (0x2F:
  * o Optiboot fica protegido contra escrita; com o 0x0F do Uno, o firmware não consegue ler a
  * versão do Optiboot). O Optiboot 4.4 do Arduino Uno não tem do_spm. Em qualquer destes casos
- * store_begin() falha e o site mostra a mensagem correspondente.
+ * store_begin() falha e o site mostra a mensagem correspondente. Para um Arduino Uno ou Nano com o
+ * bootloader de origem há o ambiente "uno", que guarda o programa na EEPROM (store_eeprom.c).
  */
-#if defined(__AVR__)
+#include "config.h"
+#if defined(__AVR__) && !defined(CET_STORE_EEPROM)   /* no Arduino Uno/Nano normal: store_eeprom.c */
 #include <avr/io.h>
 #include <avr/pgmspace.h>
 #include <avr/eeprom.h>

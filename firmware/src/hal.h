@@ -37,6 +37,10 @@ uint8_t cet_hal_pin_read(uint8_t idx);
 uint16_t cet_hal_adc10(uint8_t idx);                         /* 0..1023, proporcional à tensão de referência da placa */
 void cet_hal_pwm(uint8_t idx, uint8_t duty);                 /* 1..254 liga o PWM; 0 desliga-o (o pino fica como estava) */
 
+/* EEPROM (só nas placas que guardam lá o programa: Arduino Uno/Nano, ver store_eeprom.c) */
+uint8_t cet_hal_ee_read(uint16_t addr);
+void cet_hal_ee_write(uint16_t addr, uint8_t v);             /* só escreve se o byte mudar */
+
 /* Identificação da placa (resposta ao PING) */
 extern const uint8_t cet_hal_board_id;
 extern const char cet_hal_board_name[];
