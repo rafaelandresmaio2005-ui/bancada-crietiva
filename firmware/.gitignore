@@ -1,3 +1,5 @@
 .pio/
 .vscode/
 test/host/fw_host
+test/host/fw_host_eeprom
+test/avr/build/

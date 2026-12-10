@@ -78,7 +78,7 @@ function portaFalsa() {
     await page.waitForFunction(() => /Enviado/.test(document.getElementById('usb-info').textContent), null, { timeout: 8000 });
     await page.waitForTimeout(2300);
     const serie = await page.textContent('#serial');
-    verifica(/\[bloco ligado: PC \(teste\), firmware 0\.1\]/.test(serie), 'ligação e PING', serie);
+    verifica(/\[bloco ligado: PC \(teste\), firmware \d+\.\d+\]/.test(serie), 'ligação e PING', serie);
     verifica(/\[a enviar «Contador no monitor série» para o bloco\]\n0\n1\n2\n/.test(serie), 'programa corre no bloco e o texto chega ao monitor', JSON.stringify(serie));
     const info = await page.textContent('#usb-info');
     verifica(/firmware [\d.]+ · a correr/.test(info), 'estado «a correr»', info);

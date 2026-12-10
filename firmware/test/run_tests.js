@@ -7,6 +7,9 @@
  * Depois testa o protocolo IF-08: PING, LOAD em várias tramas, RUN com CRC certo e errado, STOP.
  *
  * Uso: (cd firmware/test/host && make) && node firmware/test/run_tests.js
+ *      (cd firmware/test/host && make STORE=eeprom) && node firmware/test/run_tests.js eeprom
+ *      O segundo usa o armazenamento do Arduino Uno/Nano (programa na EEPROM, store_eeprom.c) e junta
+ *      os testes da EEPROM: tamanho máximo, programa guardado depois de desligar, EEPROM alterada.
  */
 'use strict';
 const fs = require('fs');
@@ -19,7 +22,8 @@ require(path.join(ROOT, 'site/mcu/crietiva-c.js'));
 require(path.join(ROOT, 'site/mcu/crietiva-bc.js'));
 const CC = globalThis.CrietivaC, BC = globalThis.CrietivaBC;
 const ERROS = require(path.join(ROOT, 'site/mcu/usb.js')).ERROS;   // mensagens dos erros do bloco (as mesmas do site)
-const HOST = path.join(__dirname, 'host/fw_host');
+const EEPROM = process.argv[2] === 'eeprom';
+const HOST = path.join(__dirname, EEPROM ? 'host/fw_host_eeprom' : 'host/fw_host');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'crietiva-fw-'));
 
 const PROGRAMAS = require('./programas.js');
@@ -93,8 +97,10 @@ function lerTramas(buf) {     // separa o texto das tramas (como o site faz)
   }
   return { tramas, texto };
 }
-function sessao(bytes, ms) {
-  const r = execFileSync(HOST, ['proto', String(ms)], { input: Buffer.from(bytes) });
+function sessao(bytes, ms, eeprom) {
+  const env = Object.assign({}, process.env);
+  if (eeprom) env.HOST_EEPROM = eeprom; else delete env.HOST_EEPROM;
+  const r = execFileSync(HOST, ['proto', String(ms)], { input: Buffer.from(bytes), env });
   return lerTramas([...r]);
 }
 function testeProto(nome, fn) {
@@ -159,6 +165,56 @@ testeProto('erro em execução chega como trama 0x90', () => {
   if (e.data[0] !== 1 || (e.data[1] | (e.data[2] << 8)) !== 3) return 'erro ' + JSON.stringify(e.data);
 });
 
+/* ---------------- EEPROM do Arduino Uno/Nano (store_eeprom.c) ---------------- */
+if (EEPROM) {
+  const EE_PROG = 8, EE_MAX = 1016;
+  const runDe = (bc, c) => trama(0x04, [bc.length & 0xFF, bc.length >> 8, c & 0xFF, c >> 8]);
+  const hello = r => r.tramas.find(t => t.cmd === 0x92);
+  testeProto('EEPROM: o PING diz que o máximo é 1016 B', () => {
+    const d = sessao(trama(0x01), 50).tramas.find(t => t.cmd === 0x81).data;
+    const max = d[7] | (d[8] << 8);
+    if (max !== EE_MAX) return 'máximo ' + max;
+  });
+  testeProto('EEPROM: programa maior do que 1016 B é recusado', () => {
+    const grande = Uint8Array.from({ length: 1100 }, (_, i) => i & 0xFF);
+    const r = sessao([...load(grande), ...runDe(grande, BC.crc16(grande))], 50);
+    const st = r.tramas.filter(t => t.cmd === 0x83).map(t => t.data[0]);
+    if (!st.includes(4)) return 'respostas LOAD: ' + JSON.stringify(st);
+    const run = r.tramas.find(t => t.cmd === 0x84);
+    if (!run || run.data[0] === 0) return 'RUN aceite: ' + JSON.stringify(run);
+  });
+  const fEE = path.join(TMP, 'eeprom.bin');
+  testeProto('EEPROM: o programa guardado volta a correr quando o Arduino liga', () => {
+    const r1 = sessao([...load(progProto), ...runDe(progProto, crc)], 50, fEE);
+    const run = r1.tramas.find(t => t.cmd === 0x84);
+    if (!run || run.data[0] !== 0) return 'RUN: ' + JSON.stringify(run);
+    const ee = fs.readFileSync(fEE);
+    if (!ee.subarray(EE_PROG, EE_PROG + progProto.length).equals(Buffer.from(progProto))) return 'o programa não está na EEPROM a partir do byte ' + EE_PROG;
+    const r2 = sessao([], 350, fEE);            // "desliga e volta a ligar": nova execução, mesma EEPROM
+    const h = hello(r2);
+    if (!h || h.data[5] !== 1) return 'HELLO: ' + JSON.stringify(h);
+    if (!r2.texto.startsWith('ola\n1\n2\n')) return 'texto ' + JSON.stringify(r2.texto);
+  });
+  testeProto('EEPROM: programa alterado na EEPROM não corre', () => {
+    const fMau = path.join(TMP, 'eeprom-mau.bin');
+    const ee = fs.readFileSync(fEE); ee[EE_PROG + 20] ^= 0x40; fs.writeFileSync(fMau, ee);
+    const r = sessao([], 200, fMau);
+    const h = hello(r);
+    if (!h || h.data[5] !== 0) return 'HELLO: ' + JSON.stringify(h);
+    if (r.texto !== '') return 'correu: ' + JSON.stringify(r.texto);
+  });
+  testeProto('EEPROM: transferência interrompida apaga o programa guardado', () => {
+    // só a 1.ª trama LOAD, sem RUN; 300 ms porque o programa guardado arranca e tem delay(100)
+    const r1 = sessao(load(progProto).slice(0, 7 + 64), 300, fEE);
+    const l = r1.tramas.find(t => t.cmd === 0x83);
+    if (!l || l.data[0] !== 0) return 'LOAD: ' + JSON.stringify(l);
+    const r = sessao([], 200, fEE);
+    const h = hello(r);
+    if (!h || h.data[5] !== 0) return 'HELLO: ' + JSON.stringify(h);
+    if (r.texto !== '') return 'correu: ' + JSON.stringify(r.texto);
+  });
+}
+
 fs.rmSync(TMP, { recursive: true, force: true });
-console.log('\n' + ok + ' testes passaram, ' + falhas + ' falharam');
+console.log('\n' + ok + ' testes passaram, ' + falhas + ' falharam' + (EEPROM ? ' (programa na EEPROM, como no Arduino Uno/Nano)' : ''));
 process.exit(falhas ? 1 : 0);

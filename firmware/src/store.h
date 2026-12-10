@@ -5,7 +5,7 @@
  * programa válido (ou continua o anterior, conforme a placa) e o bloco não corre lixo.
  *
  * Implementações: store_esp32.cpp (NVS), store_avr.cpp (flash 005E00h–007DFFh via Optiboot),
- * test/host/hal_host.c (memória).
+ * store_eeprom.c (EEPROM, Arduino Uno/Nano normal), test/host/hal_host.c (memória).
  */
 #ifndef CRIETIVA_STORE_H
 #define CRIETIVA_STORE_H

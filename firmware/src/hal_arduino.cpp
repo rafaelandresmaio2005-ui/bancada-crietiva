@@ -6,6 +6,9 @@
 #include "vm.h"
 #include "config.h"
 #include "boards/board.h"
+#if defined(CET_STORE_EEPROM)
+#include <avr/eeprom.h>
+#endif
 
 const uint8_t cet_hal_board_id = BOARD_ID;
 const char cet_hal_board_name[] = BOARD_NAME;
@@ -45,6 +48,12 @@ uint16_t cet_hal_adc10(uint8_t idx) {
   return (uint16_t)analogRead(BOARD_PIN[idx]);
 #endif
 }
+
+#if defined(CET_STORE_EEPROM)
+uint8_t cet_hal_ee_read(uint16_t addr) { return eeprom_read_byte((const uint8_t *)addr); }
+/* cada byte que muda demora ≈ 3,4 ms a gravar; as interrupções (porta série, millis) continuam a funcionar */
+void cet_hal_ee_write(uint16_t addr, uint8_t v) { eeprom_update_byte((uint8_t *)addr, v); }
+#endif
 
 void cet_hal_pwm(uint8_t idx, uint8_t duty) {
   if (duty) { analogWrite(BOARD_PIN[idx], duty); return; }
