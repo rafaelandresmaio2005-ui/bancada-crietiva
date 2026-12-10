@@ -16,7 +16,7 @@ O subconjunto de C é o do simulador do site (`site/mcu/crietiva-c.js`): os mesm
 |---|---|---|
 | ESP32 DevKit (ESP32-WROOM-32) | `esp32dev` | Compila no CI (PlatformIO, Arduino-ESP32 4.0): 323 KB de flash e 34 KB de RAM; **ainda não testado numa placa** |
 | Bloco MCU criETiva (ATmega328P, 16 MHz, 5 V) | `crietiva_mcu` | Compila no CI (PlatformIO, núcleo Arduino AVR 5.4): 14 118 B de flash (59 % dos 24 064 B disponíveis) e 1 034 B de RAM estática; **ainda não testado numa placa** |
-| Arduino Uno ou Nano normal (ATmega328P, bootloader de origem) | `uno`, ou `firmware.ino` no Arduino IDE | Compilado como no Arduino IDE (núcleo Arduino AVR 1.8.6, avr-gcc 7.3): 14 090 B de flash (44 % de 32 256 B) e 910 B de RAM estática; programa do aluno na EEPROM (até 1016 B); 10 testes passam com o binário AVR no simulador simavr; **ainda não testado numa placa** |
+| Arduino Uno ou Nano normal (ATmega328P, bootloader de origem) | `uno`, ou `firmware.ino` no Arduino IDE | Compila no CI como no Arduino IDE, para o Uno e o Nano: 14 090 B de flash (de 32 256 B no Uno) e 910 B de RAM estática (no PlatformIO, 13 872 B); programa do aluno na EEPROM (até 1016 B); 10 testes passam com o binário AVR no simulador simavr; **ainda não testado numa placa** |
 | PC (testes) | `test/host` | 36 testes passam (programas iguais ao site + protocolo); 41 com o programa na EEPROM, como no Uno |
 
 ## Ligações no protótipo ESP32 (remapeamento)
